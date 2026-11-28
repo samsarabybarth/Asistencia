@@ -454,6 +454,8 @@
           </select>
         </div>
         <button class="btn" id="btn-inc-buscar">Buscar</button>
+        <button class="btn ghost" id="inc-csv" data-tip="Descarga en CSV la lista tal como la estás viendo, con los filtros aplicados">Descargar lista</button>
+        <button class="btn ghost" id="inc-reporte" data-tip="Una fila por persona: cantidad, minutos acumulados, justificadas y no justificadas">Reporte por persona</button>
         <div class="varias-barra"><button class="btn ghost mini" id="inc-marcar" data-tip="Marca o desmarca el cuadrito «Varias» en todos los casos de esta lista">Marcar todas</button><button class="btn gestionar" id="inc-varias" data-tip="Envía de una sola vez todas las decisiones que dejaste en espera">Gestionar varias <span class="n" id="inc-varias-n">0</span></button></div>
       </div>
       <div id="inc-contenido"></div>
@@ -680,7 +682,7 @@
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzJWFD4TGISMj0SgmTr_wAzlBMIajOBtervREZUQ47NKuLNRDJKcwSZZ1UaMzXtwqFZ/exec';
   const CLAVE_SESION = 'samsara_panel';
   const CLAVE_EQUIPO = 'samsara_panel_equipo';
-  const VERSION = '2026.11.28.6';
+  const VERSION = '2026.11.28.7';
   const NOMBRE_PAIS = { CR: 'Costa Rica', CO: 'Colombia', ES: 'España' };
   const BANDERA = { CR: '🇨🇷', CO: '🇨🇴', ES: '🇪🇸' };
   const CUBIERTO = { VACACIONES: 'Vacaciones', INCAPACIDAD: 'Incapacidad', PERMISO_CON_GOCE: 'Permiso', PERMISO_SIN_GOCE: 'Permiso sin goce' };
@@ -1188,6 +1190,66 @@
   });
   $('inc-tipo').addEventListener('change', pintarIncidencias);
 
+  function incidenciasFiltradas() {
+    const r = st.datos.incidencias;
+    if (!r) return [];
+    const filtroEstado = $('inc-estado').value;
+    return r.incidencias.filter(i => (!filtroEstado || (filtroEstado === 'PENDIENTES' ? i.estado === 'En plazo' || i.estado === 'En revisión' : i.estado === filtroEstado)) && (!$('inc-tipo').value || i.tipo === $('inc-tipo').value) && pasa(i.tienda, i.idTienda, i.nombre, i.id));
+  }
+
+  function horasTardia(i) {
+    const m = String(i.detalle || '').match(/Entrada a las (\d{1,2}:\d{2}), horario (\d{1,2}:\d{2})/);
+    return m ? { marco: m[1], horario: m[2] } : { marco: '', horario: '' };
+  }
+
+  function nombreArchivoInc(base) {
+    const tipo = $('inc-tipo').value ? '_' + $('inc-tipo').selectedOptions[0].textContent.toLowerCase().replace(/\s+/g, '_') : '';
+    return base + tipo + '_' + $('inc-desde').value + '_' + $('inc-hasta').value + '.csv';
+  }
+
+  function avisoPendientes() {
+    if ($('inc-estado').value === 'PENDIENTES') toast('Descargado con el filtro «Pendientes». Para incluir las ya resueltas, elegí Estado: Todos');
+  }
+
+  $('inc-csv').addEventListener('click', () => {
+    const lista = incidenciasFiltradas();
+    if (!lista.length) return toast('No hay incidencias con esos filtros');
+    descargarCSV(nombreArchivoInc('incidencias'), [
+      ['Fecha', i => i.fecha], ['País', i => i.pais], ['Tienda', i => i.tienda], ['ID', i => i.id], ['Colaboradora', i => i.nombre],
+      ['Tipo', i => i.tipoNombre || i.tipo], ['Hora de entrada (horario)', i => horasTardia(i).horario], ['Hora en que marcó', i => horasTardia(i).marco],
+      ['Minutos', i => Number(i.minutos) || 0], ['Detalle', i => i.detalle], ['Justificó', i => i.justificacion], ['Comentario de la colaboradora', i => i.comentario],
+      ['Estado', i => i.estado], ['Decisión', i => i.decision], ['Observación', i => i.observacion]
+    ], lista);
+    avisoPendientes();
+  });
+
+  $('inc-reporte').addEventListener('click', () => {
+    const lista = incidenciasFiltradas();
+    if (!lista.length) return toast('No hay incidencias con esos filtros');
+    const grupos = {};
+    lista.forEach(i => {
+      const k = i.id + '|' + i.tipo;
+      const g = grupos[k] || (grupos[k] = { id: i.id, nombre: i.nombre, pais: i.pais, tipo: i.tipoNombre || i.tipo, tiendas: new Set(), cantidad: 0, minutos: 0, justifico: 0, justificadas: 0, noJustificadas: 0, proceden: 0, pendientes: 0, primera: i.fecha, ultima: i.fecha });
+      g.tiendas.add(i.tienda);
+      g.cantidad++;
+      g.minutos += Number(i.minutos) || 0;
+      if (i.justificacion === 'Sí') g.justifico++;
+      if (i.decision === 'Justificada' || i.estado === 'Justificada') g.justificadas++;
+      else if (i.decision === 'No justificada' || i.estado === 'No justificada') g.noJustificadas++;
+      else if (i.estado === 'Procede') g.proceden++;
+      else g.pendientes++;
+      if (i.fecha < g.primera) g.primera = i.fecha;
+      if (i.fecha > g.ultima) g.ultima = i.fecha;
+    });
+    const filas = Object.values(grupos).sort((a, b) => b.cantidad - a.cantidad || b.minutos - a.minutos);
+    descargarCSV(nombreArchivoInc('reporte_por_persona'), [
+      ['ID', g => g.id], ['Colaboradora', g => g.nombre], ['País', g => g.pais], ['Tienda(s)', g => [...g.tiendas].join(', ')], ['Tipo', g => g.tipo],
+      ['Cantidad', g => g.cantidad], ['Minutos acumulados', g => g.minutos], ['Justificó', g => g.justifico], ['Justificadas', g => g.justificadas],
+      ['No justificadas', g => g.noJustificadas], ['Proceden', g => g.proceden], ['Por decidir', g => g.pendientes], ['Primera', g => g.primera], ['Última', g => g.ultima]
+    ], filas);
+    avisoPendientes();
+  });
+
   async function cargarIncidencias() {
     const datos = { accion: 'panel_incidencias', pais: st.pais, desde: $('inc-desde').value, hasta: $('inc-hasta').value };
     if ($('inc-estado').value === 'PENDIENTES') datos.solo_pendientes = true;
@@ -1199,8 +1261,7 @@
     setTimeout(() => contarVarias('inc'));
     const r = st.datos.incidencias;
     if (!r) return;
-    const filtroEstado = $('inc-estado').value;
-    const lista = r.incidencias.filter(i => (!filtroEstado || (filtroEstado === 'PENDIENTES' ? i.estado === 'En plazo' || i.estado === 'En revisión' : i.estado === filtroEstado)) && (!$('inc-tipo').value || i.tipo === $('inc-tipo').value) && pasa(i.tienda, i.idTienda, i.nombre, i.id));
+    const lista = incidenciasFiltradas();
     if (!lista.length) return ($('inc-contenido').innerHTML = '<div class="vacio">No hay incidencias con esos filtros.</div>');
     const filas = lista.map((i, n) => {
       const just = i.justificacion === 'Sí'
