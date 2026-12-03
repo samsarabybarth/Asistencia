@@ -1491,7 +1491,7 @@
   const CLAVE_RECONOCIMIENTOS = 'samsara_reconocimientos';
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
-  const VERSION = '2026.12.02.2';
+  const VERSION = '2026.12.03.1';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -1950,7 +1950,7 @@
     } catch (e) {}
   }
 
-  async function llamar(datos, reintento) {
+  async function llamar(datos, reintento, limite) {
     const fallar = () => {
       const err = new Error(navigator.onLine === false ? 'sin red' : 'sin respuesta');
       err.servidor = navigator.onLine !== false;
@@ -1963,16 +1963,21 @@
       if (data && typeof data === 'object') data._reintento = true;
       return data;
     };
+    const control = limite && window.AbortController ? new AbortController() : null;
+    const corte = control ? setTimeout(() => control.abort(), limite) : null;
     let res;
     try {
-      res = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(datos), redirect: 'follow' });
-    } catch (e) {
-      return otraVez();
-    }
-    try {
+      res = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(datos), redirect: 'follow', signal: control ? control.signal : undefined });
       return await res.json();
     } catch (e) {
+      if (control && control.signal.aborted) {
+        const err = new Error('tiempo agotado');
+        err.servidor = true;
+        throw err;
+      }
       return otraVez();
+    } finally {
+      if (corte) clearTimeout(corte);
     }
   }
 
@@ -2684,6 +2689,9 @@
     }
     mostrarPasos(1, requiereUbicacion() && modo !== 'VISITA' ? 'Verificando tu ubicación' : 'Verificando tu dispositivo');
     const momento = new Date(ahora().getTime());
+    const textoPaso = document.querySelector('#pasos [data-paso="1"] .paso-texto');
+    textoPaso.textContent = 'Registrando tu marca';
+    const demora = setTimeout(() => { textoPaso.textContent = 'Está tardando más de lo normal. No cierres la app…'; }, 8000);
     try {
       if (estado.verificacion && estado.verificacion.offline && !navigator.onLine) throw new Error('sin red');
       const data = await llamar({
@@ -2697,7 +2705,9 @@
         user_agent: navigator.userAgent,
         modo: modo === 'SIN_ALMUERZO' ? 'MARCA' : modo,
         sin_almuerzo: modo === 'SIN_ALMUERZO' ? true : undefined
-      });
+      }, false, 20000);
+      clearTimeout(demora);
+      textoPaso.textContent = 'Registrando tu marca';
       if (!data.ok && data.codigo === 'MARCA_DUPLICADA' && data._reintento) {
         Object.assign(data, { ok: true, codigo: 'MARCA_OK', tipo_marca: modo === 'SIN_ALMUERZO' ? 'SALIDA' : (estado.verificacion && estado.verificacion.tipo_marca_siguiente !== 'VISITA' ? estado.verificacion.tipo_marca_siguiente : estado.verificacion && estado.verificacion.tipo_marca_alterna), mensaje: 'Tu marca quedó registrada.' });
         estado.cargandoPerfil = null;
@@ -2727,6 +2737,8 @@
       else if (modo === 'VISITA' || modo === 'SIN_ALMUERZO' || ['CITA_REGRESO', 'TRASLADO_LLEGADA'].indexOf(estado.verificacion && estado.verificacion.tipo_marca_siguiente) >= 0) mostrarError(motivo + ' Esta marca necesita respuesta del sistema; intentá de nuevo en un momento.', true);
       else guardarMarcaSinConexion(momento, ubicacion, servidor);
     } finally {
+      clearTimeout(demora);
+      textoPaso.textContent = 'Registrando tu marca';
       boton.disabled = false;
     }
   }
