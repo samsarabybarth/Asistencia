@@ -1372,6 +1372,39 @@
     </div>
   </div>
 
+  <div class="visor" id="decl" hidden role="dialog" aria-modal="true" aria-labelledby="decl-titulo">
+    <div class="visor-cab">
+      <div class="visor-titulo" id="decl-titulo">¿Te quedaste trabajando?<div class="visor-de">Tu respuesta llega a tu coordinación</div></div>
+      <button class="visor-cerrar" id="decl-cerrar" aria-label="Cerrar">×</button>
+    </div>
+    <div class="visor-cuerpo imp-cuerpo">
+      <div class="imp-nota" id="decl-de"></div>
+      <button class="imp-opcion" data-resp="SI"><b>Sí, me quedé trabajando</b><span>Se envía como tiempo extra para que tu coordinación lo apruebe.</span></button>
+      <button class="imp-opcion" data-resp="NO"><b>No, ya había terminado</b><span>Solo marqué un poco después. No se registra tiempo extra.</span></button>
+      <div class="form-group" id="decl-campo-motivo" hidden>
+        <label class="form-label" for="decl-motivo">¿En qué te quedaste?</label>
+        <select class="form-input" id="decl-motivo">
+          <option value="">Elegí una opción</option>
+          <option>Atendiendo a una clienta</option>
+          <option>Facturando</option>
+          <option>Cierre de caja</option>
+          <option>Limpieza o cierre de la tienda</option>
+          <option value="OTRO">Otro</option>
+        </select>
+      </div>
+      <div class="form-group" id="decl-campo-otro" hidden>
+        <label class="form-label" for="decl-otro">Contá brevemente</label>
+        <textarea class="form-input" id="decl-otro" rows="2" maxlength="200"></textarea>
+      </div>
+    </div>
+    <div class="visor-pie">
+      <div class="error-inline" id="decl-error"></div>
+      <div class="visor-botones">
+        <button class="visor-confirmar" id="decl-confirmar" disabled>Enviar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="visor" id="imp" hidden role="dialog" aria-modal="true" aria-labelledby="imp-titulo">
     <div class="visor-cab">
       <div class="visor-titulo" id="imp-titulo">Registrar un imprevisto<div class="visor-de">Tu coordinación recibe el aviso al instante</div></div>
@@ -1437,7 +1470,7 @@
   const CLAVE_RECONOCIMIENTOS = 'samsara_reconocimientos';
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
-  const VERSION = '2026.11.28.7';
+  const VERSION = '2026.12.02.1';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -1551,6 +1584,10 @@
   document.getElementById('antes-cerrar').addEventListener('click', cerrarAntes);
   document.getElementById('antes-cancelar').addEventListener('click', cerrarAntes);
   document.getElementById('antes-confirmar').addEventListener('click', confirmarAntes);
+  document.getElementById('decl-cerrar').addEventListener('click', cerrarDeclaracion);
+  document.getElementById('decl-confirmar').addEventListener('click', enviarDeclaracion);
+  document.getElementById('decl-motivo').addEventListener('change', ajustarDeclaracion);
+  document.querySelectorAll('#decl .imp-opcion').forEach(b => b.addEventListener('click', () => { estado.declResp = b.dataset.resp; ajustarDeclaracion(); }));
   document.getElementById('imp-cerrar').addEventListener('click', cerrarImprevisto);
   document.getElementById('imp-cancelar').addEventListener('click', cerrarImprevisto);
   document.getElementById('imp-confirmar').addEventListener('click', confirmarImprevisto);
@@ -2584,6 +2621,7 @@
       if (data.ok && data.tipo_marca === 'ENTRADA' && estado.antesMotivo) await solicitarAntes(estado.antesMotivo, '');
       estado.antesMotivo = '';
       mostrarResultado(data, ubicacion);
+      if (data.ok && data.tipo_marca === 'SALIDA') abrirDeclaracion(data);
     } catch (e) {
       const servidor = !!(e && e.servidor);
       const motivo = servidor ? 'El sistema no respondió.' : 'Sin conexión.';
@@ -2852,6 +2890,67 @@
     aviso.textContent = r.mensaje;
     aviso.style.color = 'var(--green)';
     setTimeout(() => { aviso.textContent = ''; aviso.style.color = ''; }, 6000);
+  }
+
+  function abrirDeclaracion(data) {
+    const dia = diaDeHoy();
+    if (!dia || dia.estado !== 'TRABAJA') return;
+    const PE = minutosDe(dia.entrada);
+    let PS = minutosDe(dia.salida);
+    let S = minutosDe(data.hora_servidor);
+    if (PE === null || PS === null || S === null) return;
+    if (PS <= PE) PS += 1440;
+    if (S < PE) S += 1440;
+    const extra = S - PS;
+    if (extra < 1) return;
+    estado.declResp = '';
+    document.getElementById('decl-de').textContent = 'Tu salida era a las ' + hora12(dia.salida) + ' y marcaste a las ' + hora12(data.hora_servidor) + ' (' + extra + ' min después).';
+    document.getElementById('decl-motivo').value = '';
+    document.getElementById('decl-otro').value = '';
+    document.getElementById('decl-error').textContent = '';
+    ajustarDeclaracion();
+    document.getElementById('decl').hidden = false;
+  }
+
+  function ajustarDeclaracion() {
+    const resp = estado.declResp;
+    document.querySelectorAll('#decl .imp-opcion').forEach(b => { b.classList.toggle('activa', b.dataset.resp === resp); });
+    document.getElementById('decl-campo-motivo').hidden = resp !== 'SI';
+    document.getElementById('decl-campo-otro').hidden = resp !== 'SI' || document.getElementById('decl-motivo').value !== 'OTRO';
+    document.getElementById('decl-confirmar').disabled = !resp;
+  }
+
+  function cerrarDeclaracion() {
+    document.getElementById('decl').hidden = true;
+  }
+
+  async function enviarDeclaracion() {
+    const error = document.getElementById('decl-error');
+    const resp = estado.declResp;
+    let motivo = '';
+    error.textContent = '';
+    if (resp === 'SI') {
+      motivo = document.getElementById('decl-motivo').value;
+      if (!motivo) return (error.textContent = 'Elegí en qué te quedaste trabajando.');
+      if (motivo === 'OTRO') {
+        motivo = document.getElementById('decl-otro').value.trim();
+        if (motivo.length < 3) return (error.textContent = 'Contá brevemente en qué te quedaste.');
+      }
+    }
+    const boton = document.getElementById('decl-confirmar');
+    boton.disabled = true;
+    try {
+      const r = await llamar({ accion: 'nomina_salida_declarar', token: estado.dispositivo, respuesta: resp, motivo: motivo });
+      if (!r.ok && r.codigo !== 'NO_APLICA') {
+        boton.disabled = false;
+        return (error.textContent = r.mensaje || 'No se pudo enviar.');
+      }
+      cerrarDeclaracion();
+      if (r.ok) document.getElementById('res-desc').textContent = r.mensaje;
+    } catch (e) {
+      boton.disabled = false;
+      error.textContent = 'Sin conexión. Intentá de nuevo.';
+    }
   }
 
   function abrirImprevisto() {
