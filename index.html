@@ -685,6 +685,19 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    .pasos { width: 100%; max-width: 300px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .pasos-barra { height: 4px; border-radius: 4px; background: var(--border); overflow: hidden; margin-bottom: 8px; }
+    .pasos-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 4px; transition: width 0.5s ease; }
+    .pasos-barra.avanza i { animation: avanzar 9s cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
+    @keyframes avanzar { from { width: var(--desde, 0%); } to { width: var(--hasta, 90%); } }
+    .paso { display: flex; align-items: center; gap: 12px; font-size: 14.5px; color: var(--text-muted); transition: color 0.3s; }
+    .paso-icono { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; font-size: 13px; flex: none; transition: all 0.3s; }
+    .paso.activo { color: var(--cream); }
+    .paso.activo .paso-icono { border-color: var(--border); border-top-color: var(--gold); animation: spin 0.8s linear infinite; }
+    .paso.hecho { color: var(--text-secondary); }
+    .paso.hecho .paso-icono { border-color: var(--green); background: var(--green-bg); color: var(--green); animation: none; }
+    .paso.hecho .paso-icono::after { content: '✓'; }
+
     .cargando-texto { font-size: 14px; color: var(--text-secondary); text-align: center; }
 
     .proximo-card {
@@ -1296,8 +1309,14 @@
     </section>
 
     <section class="screen centrada" id="screen-procesando">
-      <div class="spinner"></div>
+      <div class="spinner" id="procesando-spinner"></div>
       <div class="cargando-texto" id="procesando-texto">Registrando tu marca…</div>
+      <div class="pasos" id="pasos" hidden>
+        <div class="pasos-barra" id="pasos-barra"><i></i></div>
+        <div class="paso" data-paso="0"><span class="paso-icono"></span><span class="paso-texto"></span></div>
+        <div class="paso" data-paso="1"><span class="paso-icono"></span><span class="paso-texto">Registrando tu marca</span></div>
+        <div class="paso" data-paso="2"><span class="paso-icono"></span><span class="paso-texto">¡Listo!</span></div>
+      </div>
     </section>
 
     <section class="screen" id="screen-resultado">
@@ -1464,13 +1483,15 @@
   const CLAVE_PERFIL = 'samsara_perfil';
   const CLAVE_SOLICITUDES = 'samsara_solicitudes';
   const CLAVE_NOMINA = 'samsara_nomina';
+  const CLAVE_NOMINA_EN = 'samsara_nomina_en';
+  const CLAVE_TIENDA = 'samsara_tienda_';
   const CLAVE_DOCUMENTOS = 'samsara_documentos';
   const CLAVE_COLA = 'samsara_cola';
   const CLAVE_BIENVENIDA = 'samsara_bienvenida';
   const CLAVE_RECONOCIMIENTOS = 'samsara_reconocimientos';
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
-  const VERSION = '2026.12.02.1';
+  const VERSION = '2026.12.02.2';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -1937,7 +1958,7 @@
     };
     const otraVez = async () => {
       if (reintento || navigator.onLine === false) throw fallar();
-      await new Promise(r => setTimeout(r, 2000));
+      await new Promise(r => setTimeout(r, 800));
       const data = await llamar(datos, true);
       if (data && typeof data === 'object') data._reintento = true;
       return data;
@@ -2043,9 +2064,10 @@
   }
 
   async function flujoTarjeta() {
-    mostrar('screen-cargando', 'Verificando dispositivo…');
     prepararUbicacion();
     const perfil = cargarPerfil().catch(() => null);
+    if (estado.perfil && diaDeHoy()) return flujoTarjetaInmediato(perfil);
+    mostrar('screen-cargando', 'Verificando dispositivo…');
     try {
       const verificacion = await llamar({ accion: 'verificar_dispositivo', token: estado.dispositivo, id_tienda: ID_TIENDA, kiosco: KIOSCO, timestamp_dispositivo: new Date().toISOString() });
       if (verificacion.codigo === 'DISPOSITIVO_NO_REGISTRADO') return mostrarRegistro(false);
@@ -2063,6 +2085,34 @@
       pintarMarcar();
       navegar('screen-marcar');
     }
+  }
+
+  function flujoTarjetaInmediato(perfil) {
+    const tiendaGuardada = leer(CLAVE_TIENDA + ID_TIENDA);
+    estado.verificacion = { ok: true, provisional: true, nombre_corto: estado.perfil.nombre_corto, tienda: tiendaGuardada || ID_TIENDA, tipo_marca_siguiente: siguienteMarca(diaDeHoy()) || 'SALIDA' };
+    pintarMarcar();
+    navegar('screen-marcar');
+    estado.verificando = llamar({ accion: 'verificar_dispositivo', token: estado.dispositivo, id_tienda: ID_TIENDA, kiosco: KIOSCO, timestamp_dispositivo: new Date().toISOString() })
+      .then(verificacion => {
+        const enMarcar = pantallaActual() === 'screen-marcar';
+        if (!verificacion.ok) {
+          estado.verificacion = { ok: false };
+          if (verificacion.codigo === 'DISPOSITIVO_NO_REGISTRADO') return mostrarRegistro(false);
+          if (verificacion.codigo === 'DISPOSITIVO_INACTIVO') return mostrarRegistro(true);
+          if (verificacion.codigo === 'QR_VENCIDO') return mostrarQRVencido();
+          return mostrarError(verificacion.mensaje || 'No se pudo verificar el dispositivo.', true);
+        }
+        estado.verificacion = verificacion;
+        if (verificacion.tienda) guardar(CLAVE_TIENDA + ID_TIENDA, verificacion.tienda);
+        if (enMarcar) pintarMarcar();
+        perfil.then(data => { if (data && data.ok && pantallaActual() === 'screen-marcar') pintarMarcar(); });
+        enviarCola();
+      })
+      .catch(e => {
+        estado.verificacion = { ok: true, offline: true, servidor: !!(e && e.servidor), nombre_corto: estado.perfil.nombre_corto, tienda: leer(CLAVE_TIENDA + ID_TIENDA) || ID_TIENDA, tipo_marca_siguiente: siguienteMarca(diaDeHoy()) || 'SALIDA' };
+        if (pantallaActual() === 'screen-marcar') pintarMarcar();
+      })
+      .finally(() => { estado.verificando = null; });
   }
 
   async function enviarRegistro() {
@@ -2349,14 +2399,16 @@
     iniciarReloj();
   }
 
-  function cargarNomina() {
+  function cargarNomina(forzar) {
     if (estado.cargandoNomina) return;
+    if (!forzar && estado.nomina && Date.now() - Number(leer(CLAVE_NOMINA_EN) || 0) < 600000) return;
     estado.cargandoNomina = true;
     llamar({ accion: 'nomina_mia', token: estado.dispositivo })
       .then(data => {
         if (!data.ok) return;
         estado.nomina = data;
         guardar(CLAVE_NOMINA, JSON.stringify(data));
+        guardar(CLAVE_NOMINA_EN, String(Date.now()));
         pintarNomina();
         pintarSemana();
         pintarEstados();
@@ -2539,7 +2591,7 @@
   async function ubicacionParaMarcar() {
     if (!requiereUbicacion()) return obtenerUbicacion();
     if (!estado.ubicacion) prepararUbicacion(12000);
-    mostrar('screen-procesando', 'Obteniendo tu ubicación…');
+    mostrarPasos(0, 'Verificando tu ubicación');
     const esperar = () => Promise.race([estado.ubicacion, new Promise(resolve => setTimeout(() => resolve({ lat: '', lng: '' }), 13000))]);
     let ubicacion = await esperar();
     if (ubicacion.lat === '' && estado.ubicacionError !== 1) {
@@ -2571,6 +2623,30 @@
     };
   }
 
+  function mostrarPasos(activo, primero) {
+    const caja = document.getElementById('pasos');
+    if (primero) caja.querySelector('[data-paso="0"] .paso-texto').textContent = primero;
+    caja.querySelectorAll('.paso').forEach(p => {
+      const n = Number(p.dataset.paso);
+      p.classList.toggle('hecho', n < activo || (activo === 2 && n === 2));
+      p.classList.toggle('activo', n === activo && activo < 2);
+    });
+    const barra = document.getElementById('pasos-barra');
+    const tramos = [[4, 45], [50, 92], [100, 100]];
+    barra.classList.remove('avanza');
+    barra.style.setProperty('--desde', tramos[activo][0] + '%');
+    barra.style.setProperty('--hasta', tramos[activo][1] + '%');
+    barra.querySelector('i').style.width = tramos[activo][0] + '%';
+    void barra.offsetWidth;
+    if (activo < 2) barra.classList.add('avanza');
+    caja.hidden = false;
+    document.getElementById('procesando-spinner').hidden = true;
+    document.getElementById('procesando-texto').hidden = true;
+    estado.enPasos = true;
+    mostrar('screen-procesando');
+    estado.enPasos = false;
+  }
+
   function obtenerUbicacion() {
     if (!estado.ubicacion) prepararUbicacion();
     const limite = new Promise(resolve => setTimeout(() => resolve({ lat: '', lng: '' }), 2500));
@@ -2582,13 +2658,31 @@
     boton.disabled = true;
     estado.ultimoModo = modo;
     document.getElementById('marca-error').textContent = '';
+    if (estado.verificando) {
+      const previo = estado.verificacion || {};
+      mostrarPasos(0, requiereUbicacion() ? 'Verificando tu ubicación' : 'Verificando tu dispositivo');
+      if (!estado.ubicacion) prepararUbicacion(12000);
+      await estado.verificando;
+      const v = estado.verificacion || {};
+      if (!v.ok) { boton.disabled = false; return; }
+      if (pantallaActual() !== 'screen-procesando') { boton.disabled = false; return; }
+      const cambio = !v.offline && (v.tipo_marca_siguiente !== previo.tipo_marca_siguiente || v.jornada_cerrada || ['VISITA', 'CITA_REGRESO', 'TRASLADO_LLEGADA'].indexOf(v.tipo_marca_siguiente) >= 0);
+      if (cambio && modo !== 'SIN_ALMUERZO') {
+        boton.disabled = false;
+        pintarMarcar();
+        navegar('screen-marcar');
+        const aviso = document.getElementById('marca-error');
+        aviso.textContent = 'Actualizamos tu próxima marca. Revisala y tocá el botón de nuevo.';
+        return;
+      }
+    }
     const enLinea = !(estado.verificacion && estado.verificacion.offline && !navigator.onLine);
     const ubicacion = enLinea && modo !== 'VISITA' ? await ubicacionParaMarcar() : await obtenerUbicacion();
     if (enLinea && modo !== 'VISITA' && requiereUbicacion() && ubicacion.lat === '') {
       boton.disabled = false;
       return mostrarUbicacionRequerida(modo);
     }
-    mostrar('screen-procesando', 'Registrando tu marca…');
+    mostrarPasos(1, requiereUbicacion() && modo !== 'VISITA' ? 'Verificando tu ubicación' : 'Verificando tu dispositivo');
     const momento = new Date(ahora().getTime());
     try {
       if (estado.verificacion && estado.verificacion.offline && !navigator.onLine) throw new Error('sin red');
@@ -2620,6 +2714,10 @@
       if (data.ok) agregarMarcaLocal(data);
       if (data.ok && data.tipo_marca === 'ENTRADA' && estado.antesMotivo) await solicitarAntes(estado.antesMotivo, '');
       estado.antesMotivo = '';
+      if (data.ok) {
+        mostrarPasos(2);
+        await new Promise(r => setTimeout(r, 450));
+      }
       mostrarResultado(data, ubicacion);
       if (data.ok && data.tipo_marca === 'SALIDA') abrirDeclaracion(data);
     } catch (e) {
@@ -3095,6 +3193,11 @@
       if (estado.reemplazado) document.getElementById('sin-registro-texto').textContent = 'Este acceso se reemplazó por un registro más reciente. ' + (iconoIos
         ? 'Volvé a vincular este ícono desde Safari con un código nuevo.'
         : 'Acercá el celular a la tarjeta de tu tienda para registrarte de nuevo.');
+    }
+    if (id === 'screen-procesando' && !estado.enPasos) {
+      document.getElementById('pasos').hidden = true;
+      document.getElementById('procesando-spinner').hidden = false;
+      document.getElementById('procesando-texto').hidden = false;
     }
     if (texto) {
       const el = document.getElementById(id === 'screen-procesando' ? 'procesando-texto' : 'cargando-texto');
