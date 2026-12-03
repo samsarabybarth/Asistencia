@@ -1,4 +1,4 @@
-const CACHE = 'samsara-app-2026.12.03.1';
+const CACHE = 'samsara-app-2026.12.03.2';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icono-192.png', './icono-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

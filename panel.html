@@ -53,6 +53,16 @@
     .login h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 24px; text-align: center; margin: 22px 0 6px; }
     .login p { color: var(--text-2); text-align: center; margin: 0 0 20px; line-height: 1.5; }
     .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .hora12 { display: flex; align-items: center; gap: 6px; }
+    .hora12 select { flex: 1; min-width: 64px; }
+    .form-grid .campo-hora { grid-column: span 2; }
+    .hora12 span { color: var(--text-3); }
+    .as-aviso { margin: 4px 0 12px; padding: 10px 14px; border-radius: 10px; background: rgba(245,166,35,0.12); color: #F5A623; font-size: 13px; }
+    .as-resultado { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; font-size: 13.5px; display: flex; gap: 10px; align-items: flex-start; }
+    .as-resultado.ok { background: rgba(76,175,125,0.12); border: 1px solid rgba(76,175,125,0.35); color: var(--text-1); }
+    .as-resultado.error { background: rgba(232,93,93,0.12); border: 1px solid rgba(232,93,93,0.35); color: var(--text-1); }
+    .as-resultado b { display: block; margin-bottom: 2px; }
+    .as-resultado button { margin-left: auto; background: none; border: 0; color: var(--text-3); font-size: 18px; cursor: pointer; line-height: 1; }
     .campo label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
     .input { background: var(--cream-dim); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; outline: none; width: 100%; }
     .input:focus { border-color: var(--gold); }
@@ -211,6 +221,7 @@
     .rev-horas { display: flex; flex-wrap: wrap; gap: 10px; }
     .rev-horas label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
     .rev-horas .input { width: 130px; padding: 8px 10px; }
+    .rev-horas .hora12 .input { width: auto; padding: 8px 6px; }
     .rev-acciones .input { padding: 9px 12px; }
     .rev-botones { display: flex; gap: 8px; flex-wrap: wrap; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
@@ -560,11 +571,13 @@
           <div class="campo"><label for="as-tienda">Tienda</label><select class="input" id="as-tienda"></select></div>
           <div class="campo"><label for="as-fecha">Fecha</label><input class="input" type="date" id="as-fecha"></div>
           <div class="campo"><label for="as-tipo">Marca</label><select class="input" id="as-tipo"><option value="ENTRADA">Entrada</option><option value="ALMUERZO_SALIDA">Salida a almuerzo</option><option value="ALMUERZO_REGRESO">Regreso de almuerzo</option><option value="SALIDA">Salida</option></select></div>
-          <div class="campo"><label for="as-hora">Hora</label><input class="input" type="time" id="as-hora"></div>
+          <div class="campo campo-hora"><label for="as-h">Hora</label><div class="hora12"><select class="input" id="as-h"></select><span>:</span><select class="input" id="as-m"></select><select class="input" id="as-ap"><option value="AM">a. m.</option><option value="PM">p. m.</option></select></div></div>
         </div>
         <div class="campo" style="margin-top:10px"><label for="as-motivo">Motivo</label><input class="input" id="as-motivo" maxlength="500" placeholder="Ej.: celular sin batería, marcó en presencia de la coordinadora"></div>
+        <div class="as-aviso" id="as-aviso" hidden></div>
         <div class="rev-botones"><button class="btn" id="as-guardar">Registrar marca</button><button class="btn ghost" id="as-cancelar">Cancelar</button></div>
       </div>
+      <div class="as-resultado" id="as-resultado" hidden></div>
       <div id="imp-contenido"></div>
       <div id="rev-contenido"></div>
     </section>
@@ -682,7 +695,7 @@
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzJWFD4TGISMj0SgmTr_wAzlBMIajOBtervREZUQ47NKuLNRDJKcwSZZ1UaMzXtwqFZ/exec';
   const CLAVE_SESION = 'samsara_panel';
   const CLAVE_EQUIPO = 'samsara_panel_equipo';
-  const VERSION = '2026.12.03.1';
+  const VERSION = '2026.12.03.2';
   const NOMBRE_PAIS = { CR: 'Costa Rica', CO: 'Colombia', ES: 'España' };
   const BANDERA = { CR: '🇨🇷', CO: '🇨🇴', ES: '🇪🇸' };
   const CUBIERTO = { VACACIONES: 'Vacaciones', INCAPACIDAD: 'Incapacidad', PERMISO_CON_GOCE: 'Permiso', PERMISO_SIN_GOCE: 'Permiso sin goce' };
@@ -2065,7 +2078,7 @@
           : '<div class="rev-linea muted">La colaboradora todavía no justificó' + (x.justificacion.limite && new Date(x.justificacion.limite) > new Date() ? ' · tiene plazo hasta ' + esc(fechaHora(x.justificacion.limite)) : '') + '.</div>';
       }
       if (x.estado === 'Pendiente' && r.puede_revisar) {
-        const horas = x.tipo === 'INCOMPLETA' ? '<div class="rev-horas">' + x.faltantes.map(f => '<label>' + esc(NOMBRE_MARCA[f] || f) + '<input class="input" type="time" data-tipo="' + esc(f) + '"></label>').join('') + '</div>' : '';
+        const horas = x.tipo === 'INCOMPLETA' ? '<div class="rev-horas">' + x.faltantes.map(f => '<label>' + esc(NOMBRE_MARCA[f] || f) + selectorHora12(f) + '</label>').join('') + '</div>' : '';
         const botones = x.tipo === 'INCOMPLETA'
           ? '<button class="btn ok mini" data-a="COMPLETAR">Completar marcas</button><button class="btn ghost mini" data-a="VALIDAR">Validar sin cambios</button><button class="btn no mini" data-a="RECHAZAR">No validar</button>'
           : '<button class="btn ok mini" data-a="VALIDAR">Validar</button><button class="btn no mini" data-a="RECHAZAR">Rechazar</button>';
@@ -2081,8 +2094,8 @@
     $('rev-contenido').querySelectorAll('.rev-acciones').forEach(caja => {
       caja.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
         const accion = b.dataset.a;
-        const motivo = caja.querySelector('input:not([type=time])').value.trim();
-        const marcas = Array.from(caja.querySelectorAll('input[type=time]')).filter(i => i.value).map(i => ({ tipo: i.dataset.tipo, hora: i.value }));
+        const motivo = caja.querySelector('input').value.trim();
+        const marcas = horasDeCaja(caja);
         if (accion === 'COMPLETAR' && !marcas.length) return toast('Indicá la hora de al menos una marca faltante');
         if ((accion === 'COMPLETAR' || accion === 'RECHAZAR') && motivo.length < 3) return toast('Escribí el motivo');
         caja.querySelectorAll('button').forEach(x => { x.disabled = true; });
@@ -2112,7 +2125,54 @@
     $('eq-tienda').innerHTML = opciones(t => (!st.pais || t.pais === st.pais) && !/-(TEL|RES)$/.test(t.id), $('eq-tienda').value);
   }
 
-  $('btn-asistida').addEventListener('click', () => { pintarSelectTiendas(); $('asistida-caja').hidden = !$('asistida-caja').hidden; });
+  function selectorHora12(tipo) {
+    const horas = '<option value="">—</option>' + Array.from({ length: 12 }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '</option>').join('');
+    const minutos = Array.from({ length: 60 }, (_, i) => { const v = ('0' + i).slice(-2); return '<option value="' + v + '">' + v + '</option>'; }).join('');
+    return '<span class="hora12" data-tipo="' + esc(tipo) + '"><select class="input h">' + horas + '</select><span>:</span><select class="input m">' + minutos + '</select><select class="input ap"><option value="AM">a. m.</option><option value="PM">p. m.</option></select></span>';
+  }
+  function horasDeCaja(caja) {
+    return [...caja.querySelectorAll('.hora12[data-tipo]')].filter(x => x.querySelector('.h').value).map(x => {
+      let h = Number(x.querySelector('.h').value) % 12;
+      if (x.querySelector('.ap').value === 'PM') h += 12;
+      return { tipo: x.dataset.tipo, hora: ('0' + h).slice(-2) + ':' + x.querySelector('.m').value };
+    });
+  }
+  function horaAsistida() {
+    let h = Number($('as-h').value) % 12;
+    if ($('as-ap').value === 'PM') h += 12;
+    return ('0' + h).slice(-2) + ':' + $('as-m').value;
+  }
+  function textoHora12(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    return ((h % 12) || 12) + ':' + ('0' + m).slice(-2) + (h < 12 ? ' a. m.' : ' p. m.');
+  }
+  function prepararHoraAsistida() {
+    if (!$('as-h').options.length) {
+      $('as-h').innerHTML = Array.from({ length: 12 }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '</option>').join('');
+      $('as-m').innerHTML = Array.from({ length: 60 }, (_, i) => { const v = ('0' + i).slice(-2); return '<option value="' + v + '">' + v + '</option>'; }).join('');
+    }
+    const d = new Date();
+    $('as-h').value = String((d.getHours() % 12) || 12);
+    $('as-m').value = ('0' + d.getMinutes()).slice(-2);
+    $('as-ap').value = d.getHours() < 12 ? 'AM' : 'PM';
+    $('as-aviso').hidden = true;
+    st.asConfirmar = '';
+  }
+  function resultadoAsistida(ok, titulo, detalle) {
+    const caja = $('as-resultado');
+    caja.className = 'as-resultado ' + (ok ? 'ok' : 'error');
+    caja.innerHTML = '<span>' + (ok ? '✓' : '✕') + '</span><div><b>' + esc(titulo) + '</b>' + esc(detalle) + '</div><button aria-label="Cerrar">×</button>';
+    caja.querySelector('button').addEventListener('click', () => { caja.hidden = true; });
+    caja.hidden = false;
+  }
+  ['as-h', 'as-m', 'as-ap', 'as-fecha', 'as-tipo', 'as-persona'].forEach(id => $(id).addEventListener('change', () => { st.asConfirmar = ''; $('as-aviso').hidden = true; }));
+
+  $('btn-asistida').addEventListener('click', () => {
+    pintarSelectTiendas();
+    const abrir = $('asistida-caja').hidden;
+    if (abrir) { prepararHoraAsistida(); $('as-resultado').hidden = true; }
+    $('asistida-caja').hidden = !abrir;
+  });
   $('as-cancelar').addEventListener('click', () => { $('asistida-caja').hidden = true; });
   $('as-persona').addEventListener('change', () => {
     const p = personaPorTexto($('as-persona').value);
@@ -2121,15 +2181,30 @@
   $('as-guardar').addEventListener('click', async () => {
     const p = personaPorTexto($('as-persona').value);
     if (!p) return toast('Elegí a la colaboradora de la lista');
-    if (!$('as-hora').value) return toast('Indicá la hora');
     if ($('as-motivo').value.trim().length < 5) return toast('Escribí el motivo');
+    const hora = horaAsistida();
+    const firma = p.id + '|' + $('as-fecha').value + '|' + $('as-tipo').value + '|' + hora;
+    if (Number(hora.slice(0, 2)) < 5 && st.asConfirmar !== firma) {
+      st.asConfirmar = firma;
+      $('as-aviso').textContent = 'Vas a registrar la marca a las ' + textoHora12(hora) + ' (de madrugada). Si es correcto, tocá «Registrar marca» otra vez; si no, cambiá a p. m.';
+      $('as-aviso').hidden = false;
+      return;
+    }
+    const tipoTxt = $('as-tipo').selectedOptions[0].textContent;
+    const tiendaTxt = $('as-tienda').selectedOptions[0] ? $('as-tienda').selectedOptions[0].textContent.replace(/^\S+\s/, '') : '';
     const b = $('as-guardar');
     b.disabled = true;
     try {
-      const r = await llamar({ accion: 'ctl_asistida', id: p.id, idTienda: $('as-tienda').value, fecha: $('as-fecha').value, tipo: $('as-tipo').value, hora: $('as-hora').value, motivo: $('as-motivo').value.trim() });
-      toast(r.ok ? 'Marca registrada' : r.mensaje);
-      if (r.ok) { $('as-persona').value = ''; $('as-hora').value = ''; $('as-motivo').value = ''; $('asistida-caja').hidden = true; cargarRevision(); }
-    } catch (e) { if (e.message !== 'sesion') toast('Sin conexión'); }
+      const r = await llamar({ accion: 'ctl_asistida', id: p.id, idTienda: $('as-tienda').value, fecha: $('as-fecha').value, tipo: $('as-tipo').value, hora: hora, motivo: $('as-motivo').value.trim() });
+      if (r.ok) {
+        resultadoAsistida(true, 'Marca registrada', nombreCorto(p.nombre) + ' · ' + tipoTxt + ' · ' + textoHora12(hora) + ' · ' + fechaCorta($('as-fecha').value) + (tiendaTxt ? ' · ' + tiendaTxt : ''));
+        $('as-persona').value = ''; $('as-motivo').value = ''; $('as-aviso').hidden = true; st.asConfirmar = '';
+        $('asistida-caja').hidden = true;
+        cargarRevision();
+      } else {
+        resultadoAsistida(false, 'No se registró la marca', r.mensaje || 'Intentá de nuevo.');
+      }
+    } catch (e) { if (e.message !== 'sesion') resultadoAsistida(false, 'No se registró la marca', 'Sin conexión. Intentá de nuevo.'); }
     b.disabled = false;
   });
 
@@ -2371,8 +2446,8 @@
       if ((d === 'SIN_GOCE' || d === 'RECHAZADO') && comentario.length < 3) return { error: 'Escribí el motivo' };
       return { datos: { accion: 'imp_decidir', id: caja.dataset.imp, decision: d, comentario: comentario } };
     }
-    const motivo = valor('input:not([type=time])');
-    const marcas = [...caja.querySelectorAll('input[type=time]')].filter(i => i.value).map(i => ({ tipo: i.dataset.tipo, hora: i.value }));
+    const motivo = valor('input');
+    const marcas = horasDeCaja(caja);
     if (d === 'COMPLETAR' && !marcas.length) return { error: 'Indicá la hora de al menos una marca faltante' };
     if ((d === 'COMPLETAR' || d === 'RECHAZAR') && motivo.length < 3) return { error: 'Escribí el motivo' };
     return { datos: { accion: 'ctl_resolver', clave: caja.dataset.clave, accion_revision: d, motivo: motivo, marcas: marcas } };
