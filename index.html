@@ -910,6 +910,81 @@
     select option, select optgroup { background-color: #1A1A2E; color: #F5F0E8; }
     select option:checked { background-color: #2E2E4C; color: #E0C98A; }
     select option:disabled { color: #8E8A98; }
+    .nav-btn[hidden] { display: none; }
+    .bottom-nav.cinco .nav-btn { padding-left: 2px; padding-right: 2px; letter-spacing: 0.02em; }
+    @media (max-width: 340px) { .bottom-nav.cinco .nav-btn { font-size: 9.5px; letter-spacing: 0; } }
+    #screen-cofre { --mono: ui-monospace, 'SF Mono', SFMono-Regular, 'Roboto Mono', Menlo, Consolas, monospace; --hud-oro: #B8965A; --hud-oro-claro: #E8C886; }
+    #screen-cofre [hidden] { display: none !important; }
+    .cf-ico { width: 16px; height: 16px; flex: none; stroke: var(--hud-oro); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .cf-ico.grande { width: 24px; height: 24px; }
+    .cf-como { margin-bottom: 12px; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23C8A96E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
+    .cf-como-aviso { font-size: 12px; line-height: 1.45; color: var(--amber); background: var(--amber-bg); border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; }
+    .cf-tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+    .cf-tabs::-webkit-scrollbar { display: none; }
+    .cf-tab { flex: none; padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: none; color: var(--text-secondary); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .cf-tab.activa { background: var(--gold); border-color: var(--gold); color: var(--night); }
+    .cf-hud { background: #0D0D0D; border: 1px solid var(--hud-oro); border-radius: 16px; padding: 14px 16px 16px; box-shadow: 0 0 0 4px rgba(184,150,90,0.08); }
+    .cf-hud-t { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hud-oro); border-bottom: 1px dashed #444; padding-bottom: 10px; margin-bottom: 8px; }
+    .cf-hud-t span { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+    .cf-hud-t span:first-child { overflow: hidden; text-overflow: ellipsis; }
+    .cf-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; font-size: 13.5px; color: rgba(238,238,238,0.72); }
+    .cf-fila > span { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .cf-fila b { font-family: var(--mono); font-weight: 600; color: #EEE; font-variant-numeric: tabular-nums; text-align: right; }
+    .cf-fila b.si { color: var(--hud-oro-claro); }
+    .cf-fila b.no { color: rgba(238,238,238,0.55); }
+    .cf-fila b.txt { font-family: inherit; font-size: 13px; }
+    .cf-xp { position: relative; height: 14px; border-radius: 999px; background: #262626; border: 1px solid #444; margin: 12px 0 26px; }
+    .cf-xp i { display: block; width: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7A5F30, var(--hud-oro) 70%, var(--hud-oro-claro)); transition: width 1.1s ease-out; }
+    .cf-xp .cp { position: absolute; top: -5px; bottom: -5px; border-left: 2px solid #FFF; }
+    .cf-xp .cpl { position: absolute; top: 17px; transform: translateX(-50%); display: flex; align-items: center; gap: 3px; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--hud-oro); white-space: nowrap; }
+    .cf-xp .cpl .cf-ico { width: 11px; height: 11px; }
+    .cf-caja { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #1A1A1A; border-radius: 12px; padding: 12px 14px; margin: 6px 0 4px; }
+    .cf-caja > span:first-child { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: rgba(238,238,238,0.8); }
+    .cf-caja .monto { font-family: var(--mono); font-size: 24px; font-weight: 800; color: var(--hud-oro-claro); font-variant-numeric: tabular-nums; }
+    .cf-caja.cerrado .monto { color: rgba(238,238,238,0.62); }
+    .cf-caja.abierto { box-shadow: 0 0 0 1px rgba(232,200,134,0.35), 0 0 18px rgba(232,200,134,0.18); }
+    .cf-msg { margin-top: 10px; padding: 9px 10px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.4; }
+    .cf-msg.lock { background: #2A2216; color: var(--hud-oro-claro); border: 1px solid var(--hud-oro); }
+    .cf-msg.open { background: var(--hud-oro); color: #0A0A0A; }
+    .cf-nota { font-size: 13.5px; color: rgba(238,238,238,0.75); line-height: 1.55; padding: 6px 0 2px; }
+    .cf-mision { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; border: 1px solid var(--border); border-left: 3px solid var(--gold); background: var(--gold-dim); border-radius: 12px; padding: 11px 13px; font-size: 13px; line-height: 1.5; }
+    .cf-mision .cf-ico { margin-top: 2px; }
+    .cf-mision b { color: var(--gold-light); font-weight: 600; }
+    .cf-lista { display: flex; flex-direction: column; gap: 8px; }
+    .cf-jug { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--cream-dim); border: 1px solid var(--border-soft); }
+    .cf-jug > .cf-ico { margin-top: 1px; }
+    .cf-jug.lejos > .cf-ico { stroke: var(--text-muted); }
+    .cf-jug.racha > .cf-ico { stroke: var(--amber); }
+    .cf-jug.ok > .cf-ico { stroke: var(--hud-oro-claro); }
+    .cf-jug-c { flex: 1; min-width: 0; }
+    .cf-jug-f { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .cf-jug-n { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .cf-jug-v { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .cf-jug.ok .cf-jug-v, .cf-tie.ok > .cf-jug-f .cf-jug-v { color: var(--hud-oro-claro); }
+    .cf-bar { position: relative; height: 6px; border-radius: 999px; background: #262626; margin-top: 7px; }
+    .cf-bar i { display: block; width: 0; height: 100%; border-radius: 999px; background: #7A5F30; transition: width 1.1s ease-out; }
+    .cf-bar i.ok { background: linear-gradient(90deg, var(--hud-oro), var(--hud-oro-claro)); }
+    .cf-bar .l72 { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed rgba(232,93,93,0.85); }
+    .cf-tie { padding: 11px 12px; border-radius: 12px; background: var(--cream-dim); border: 1px solid var(--border-soft); cursor: pointer; }
+    .cf-tie.abierta { border-color: var(--border); }
+    .cf-tie > .cf-jug-f { align-items: center; }
+    .cf-tie-n { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cf-tie.ok .cf-tie-n .cf-ico { stroke: var(--hud-oro-claro); }
+    .cf-tie:not(.ok) .cf-tie-n .cf-ico { stroke: var(--text-muted); }
+    .cf-flecha { display: inline-block; margin-left: 4px; color: var(--text-muted); font-size: 15px; line-height: 1; transition: transform 0.2s; }
+    .cf-tie.abierta .cf-flecha { transform: rotate(90deg); }
+    .cf-tie > .cf-lista { display: none; margin-top: 10px; }
+    .cf-tie.abierta > .cf-lista { display: flex; }
+    .cf-tie .cf-jug { background: rgba(0,0,0,0.2); }
+    .cf-ant { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--cream-dim); border: 1px solid var(--border-soft); }
+    .cf-ant .cf-ico { width: 22px; height: 22px; }
+    .cf-ant.pago .cf-ico { stroke: var(--hud-oro-claro); }
+    .cf-ant.perdido .cf-ico, .cf-ant.cerrado .cf-ico { stroke: var(--text-muted); }
+    .cf-ant-t { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+    .cf-ant-d { font-size: 13.5px; line-height: 1.45; color: var(--text-primary); }
+    .cf-ant-d b { font-family: var(--mono); color: var(--hud-oro-claro); }
+    .cf-ant-d s { color: var(--text-muted); font-family: var(--mono); }
+    .cf-pie { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 16px; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -1217,6 +1292,15 @@
       <div class="actualizando" id="sol-actualizado"></div>
     </section>
 
+    <section class="screen" id="screen-cofre">
+      <div class="screen-title">Mi cofre</div>
+      <div class="screen-subtitle" id="cofre-sub">—</div>
+      <select class="form-input cf-como" id="cofre-como" aria-label="Ver como" hidden></select>
+      <div class="cf-tabs" id="cofre-tabs" hidden></div>
+      <div id="cofre-cuerpo"></div>
+      <div class="actualizando" id="cofre-actualizado"></div>
+    </section>
+
     <section class="screen" id="screen-solicitud-nueva">
       <button class="volver" id="btn-sol-volver">← Volver</button>
       <div class="screen-title">Nueva solicitud</div>
@@ -1473,11 +1557,16 @@
       <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
       Solicitudes
     </button>
+    <button class="nav-btn" data-destino="screen-cofre" id="nav-cofre" hidden>
+      <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4l16-.02V7z"/></svg>
+      Mi cofre
+    </button>
   </nav>
 </div>
 
 <script>
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzJWFD4TGISMj0SgmTr_wAzlBMIajOBtervREZUQ47NKuLNRDJKcwSZZ1UaMzXtwqFZ/exec';
+  const ENDPOINT_COFRE = 'https://script.google.com/macros/s/AKfycbzHjHD0EoTsIVKlU0mquB5DJUtPGhCAPn8mbcekFMum4pbPTuysbKbsgV2PJS6078Pc/exec';
   const CLAVE_DISPOSITIVO = 'samsara_token';
   const CLAVE_ALMUERZO = 'samsara_almuerzo';
   const CLAVE_PERFIL = 'samsara_perfil';
@@ -1491,7 +1580,8 @@
   const CLAVE_RECONOCIMIENTOS = 'samsara_reconocimientos';
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
-  const VERSION = '2026.12.04.1';
+  const CLAVE_COFRE = 'samsara_cofre';
+  const VERSION = '2026.12.04.2';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -1582,7 +1672,14 @@
     docCache: {},
     docAbierto: null,
     docUrl: null,
-    cargandoPdf: null
+    cargandoPdf: null,
+    cofre: null,
+    cofreComo: '',
+    cofrePide: '',
+    cofreTab: 0,
+    cofreAbierta: '',
+    cofreEn: 0,
+    cofreCargando: null
   };
 
   document.getElementById('btn-registro').addEventListener('click', enviarRegistro);
@@ -1648,6 +1745,26 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && estado.perfil && ['screen-inicio', 'screen-semana', 'screen-estados'].includes(pantallaActual())) refrescarEnSegundoPlano();
   });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && pantallaActual() === 'screen-cofre') cargarCofre();
+  });
+  document.getElementById('cofre-como').addEventListener('change', e => elegirComoCofre(e.target.value));
+  document.getElementById('cofre-tabs').addEventListener('click', e => {
+    const b = e.target.closest('.cf-tab');
+    if (!b) return;
+    estado.cofreTab = Number(b.dataset.tab) || 0;
+    estado.cofreAbierta = '';
+    pintarCofre();
+    document.getElementById('screen-cofre').scrollTop = 0;
+  });
+  document.getElementById('cofre-cuerpo').addEventListener('click', e => {
+    const t = e.target.closest('.cf-tie');
+    if (!t) return;
+    const abrir = !t.classList.contains('abierta');
+    document.querySelectorAll('#cofre-cuerpo .cf-tie.abierta').forEach(x => x.classList.remove('abierta'));
+    t.classList.toggle('abierta', abrir);
+    estado.cofreAbierta = abrir ? t.dataset.tienda : '';
+  });
 
   window.addEventListener('load', iniciar);
   ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, desbloquearAudio, { passive: true }));
@@ -1671,6 +1788,11 @@
     try { estado.solicitudes = JSON.parse(leer(CLAVE_SOLICITUDES) || 'null'); } catch (e) { estado.solicitudes = null; }
     try { estado.nomina = JSON.parse(leer(CLAVE_NOMINA) || 'null'); } catch (e) { estado.nomina = null; }
     try { estado.documentos = JSON.parse(leer(CLAVE_DOCUMENTOS) || 'null'); } catch (e) { estado.documentos = null; }
+    try {
+      const cofre = JSON.parse(leer(CLAVE_COFRE) || 'null');
+      estado.cofre = cofre && cofre.token === estado.dispositivo ? cofre.datos : null;
+    } catch (e) { estado.cofre = null; }
+    mostrarBotonCofre();
 
     if (ID_TIENDA) flujoTarjeta();
     else flujoInicio();
@@ -1994,6 +2116,7 @@
           cargarNomina();
           cargarDocumentos();
           cargarReconocimientos();
+          cargarCofre();
         } else if (data.codigo === 'DISPOSITIVO_NO_REGISTRADO' || data.codigo === 'DISPOSITIVO_INACTIVO') {
           estado.perfil = null;
           guardar(CLAVE_PERFIL, null);
@@ -3216,7 +3339,7 @@
       if (el) el.textContent = texto;
     }
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-    const conNav = ['screen-inicio', 'screen-semana', 'screen-estados', 'screen-solicitudes', 'screen-solicitud-nueva', 'screen-marcar'].includes(id);
+    const conNav = ['screen-inicio', 'screen-semana', 'screen-estados', 'screen-solicitudes', 'screen-solicitud-nueva', 'screen-marcar', 'screen-cofre'].includes(id);
     document.getElementById('nav').hidden = !conNav;
     const destino = id === 'screen-solicitud-nueva' ? 'screen-solicitudes' : id;
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.destino === destino));
@@ -3224,6 +3347,10 @@
 
   function navegar(id) {
     if (id === 'screen-inicio' && estado.perfil) pintarInicio();
+    if (id === 'screen-cofre') {
+      pintarCofre();
+      cargarCofre();
+    }
     if (id === 'screen-estados') pintarEstados();
     if (id === 'screen-solicitudes') {
       pintarSolicitudes();
@@ -3233,6 +3360,317 @@
     }
     mostrar(id);
     if (id === 'screen-estados') animarAnillo();
+  }
+
+  const ICONOS_COFRE = {
+    juego: '<line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/>',
+    candado: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    abierto: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+    fuego: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    llave: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+    bandera: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+    mira: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    trofeo: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+    reloj: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>'
+  };
+  const MONEDAS_COFRE = { CRC: '₡', COP: '$', USD: '$', EUR: '€' };
+  const EJEMPLO_COFRE = { CRC: 10000, COP: 100000, USD: 100, EUR: 100 };
+  const MISIONES_COFRE = [[3833, 'un labio superior al día'], [4500, 'un laminado cada dos días'], [5667, 'un lápiz o un aceite al día'], [9500, 'un combo (labio + lápiz) al día']];
+  const MESES_COFRE = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  async function llamarCofre(datos) {
+    const control = window.AbortController ? new AbortController() : null;
+    const corte = control ? setTimeout(() => control.abort(), 20000) : null;
+    try {
+      const res = await fetch(ENDPOINT_COFRE, { method: 'POST', body: JSON.stringify(datos), redirect: 'follow', signal: control ? control.signal : undefined });
+      return await res.json();
+    } finally {
+      if (corte) clearTimeout(corte);
+    }
+  }
+
+  function cargarCofre(forzar) {
+    if (!estado.dispositivo) return Promise.resolve(null);
+    const como = estado.cofreComo || '';
+    if (estado.cofreCargando) return estado.cofrePide === como ? estado.cofreCargando : estado.cofreCargando.then(() => cargarCofre(true));
+    if (!forzar && Date.now() - estado.cofreEn < 60000) return Promise.resolve(estado.cofre);
+    estado.cofrePide = como;
+    estado.cofreCargando = llamarCofre({ accion: 'cofre', token: estado.dispositivo, como: como })
+      .then(data => {
+        if (como !== (estado.cofreComo || '')) return estado.cofre;
+        estado.cofreEn = Date.now();
+        if (data && data.ok) {
+          estado.cofre = data;
+          if (!como) guardar(CLAVE_COFRE, JSON.stringify({ token: estado.dispositivo, datos: data }));
+        } else if (data && data.codigo === 'SIN_ACCESO') {
+          estado.cofre = null;
+          estado.cofreComo = '';
+          guardar(CLAVE_COFRE, null);
+        } else {
+          estado.cofreComo = estado.cofre && estado.cofre.como ? estado.cofre.como.id : '';
+        }
+        mostrarBotonCofre();
+        if (pantallaActual() === 'screen-cofre') {
+          if (estado.cofre) pintarCofre();
+          else navegar('screen-inicio');
+        }
+        return estado.cofre;
+      })
+      .catch(() => {
+        estado.cofreComo = estado.cofre && estado.cofre.como ? estado.cofre.como.id : '';
+        if (pantallaActual() === 'screen-cofre') pintarCofre();
+        return estado.cofre;
+      })
+      .finally(() => { estado.cofreCargando = null; });
+    return estado.cofreCargando;
+  }
+
+  function mostrarBotonCofre() {
+    const visible = !!(estado.cofre && estado.cofre.ok);
+    document.getElementById('nav-cofre').hidden = !visible;
+    document.getElementById('nav').classList.toggle('cinco', visible);
+  }
+
+  function elegirComoCofre(id) {
+    estado.cofreComo = id;
+    estado.cofreTab = 0;
+    estado.cofreAbierta = '';
+    document.getElementById('cofre-tabs').hidden = true;
+    document.getElementById('cofre-cuerpo').innerHTML = '<div class="vacio">Cargando…</div>';
+    document.getElementById('cofre-actualizado').textContent = '';
+    cargarCofre(true);
+  }
+
+  function icoCofre(nombre, clase) {
+    return '<svg class="cf-ico' + (clase ? ' ' + clase : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONOS_COFRE[nombre] + '</svg>';
+  }
+
+  function montoCofre(valor, P) {
+    const d = P.dec || 0;
+    const n = Number(valor) || 0;
+    const partes = Math.abs(n).toFixed(d).split('.');
+    const txt = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + partes[1] : '');
+    const s = MONEDAS_COFRE[P.moneda] || '';
+    return (n < 0 ? '−' : '') + (s === '€' ? txt + ' €' : s + txt);
+  }
+
+  function pctCofre(r, ok, P) {
+    if (r === null || r === undefined) return '—';
+    const m = P.meta * 100;
+    let v = Number(r) * 100;
+    if (ok && v < m) v = m;
+    if (!ok && v >= m - 0.1) return (Math.min(Math.floor(v * 100 + 1e-6), Math.ceil(m * 100) - 1) / 100).toFixed(2).replace('.', ',') + '%';
+    return (Math.floor(v * 10 + 1e-6) / 10).toFixed(1).replace('.', ',') + '%';
+  }
+
+  function tasaCofre(t) {
+    return String(Math.round(t * 10000) / 100).replace('.', ',') + '%';
+  }
+
+  function metaCofre(P) {
+    return Math.round(P.meta * 100) + '%';
+  }
+
+  function anchoCofre(r, ok, P) {
+    return (Math.max(0, Math.min(ok ? 1 : P.meta - 0.002, Number(r) || 0)) * 100).toFixed(2);
+  }
+
+  function xpCofre(r, ok, P) {
+    const x = P.meta * 100;
+    return '<div class="cf-xp"><i data-w="' + anchoCofre(r, ok, P) + '"></i><span class="cp" style="left:' + x + '%"></span><span class="cpl" style="left:' + x + '%">' + icoCofre('bandera') + 'META ' + metaCofre(P) + '</span></div>';
+  }
+
+  function barraCofre(r, ok, P) {
+    return '<div class="cf-bar"><i class="' + (ok ? 'ok' : '') + '" data-w="' + anchoCofre(r, ok, P) + '"></i><span class="l72" style="left:' + P.meta * 100 + '%"></span></div>';
+  }
+
+  function filaCofre(etiqueta, valor, clase) {
+    return '<div class="cf-fila"><span>' + etiqueta + '</span><b' + (clase ? ' class="' + clase + '"' : '') + '>' + valor + '</b></div>';
+  }
+
+  function cajaCofre(etiqueta, monto, abierto, P) {
+    return '<div class="cf-caja ' + (abierto ? 'abierto' : 'cerrado') + '"><span>' + icoCofre(abierto ? 'abierto' : 'candado', 'grande') + etiqueta + '</span><span class="monto">' + montoCofre(monto, P) + '</span></div>';
+  }
+
+  function cabCofre(titulo, P) {
+    return '<div class="cf-hud-t"><span>' + icoCofre('juego') + esc(titulo) + '</span><span>Día ' + P.dia + '</span></div>';
+  }
+
+  function mesCofre(mes, conAnio) {
+    const p = String(mes).split('-').map(Number);
+    const nombre = MESES_COFRE[p[1] - 1] || '';
+    return conAnio ? nombre.charAt(0).toUpperCase() + nombre.slice(1) + ' ' + p[0] : nombre;
+  }
+
+  function siguienteMesCofre(mes) {
+    return MESES_COFRE[Number(String(mes).split('-')[1]) % 12];
+  }
+
+  function unirCofre(lista) {
+    return lista.length < 2 ? lista.join('') : lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1];
+  }
+
+  function actualizadoCofre(P) {
+    if (!P || !P.act) return '';
+    const partes = P.act.split(' ');
+    const hm = partes[1].split(':').map(Number);
+    const hora = (hm[0] % 12 || 12) + ':' + String(hm[1]).padStart(2, '0') + (hm[0] < 12 ? ' a. m.' : ' p. m.');
+    return 'Actualizado ' + (partes[0] === fechaLocal() ? 'hoy' : partes[0].slice(8, 10) + '/' + partes[0].slice(5, 7)) + ' a las ' + hora + ' · se refresca cada 30 min';
+  }
+
+  function anteriorCofre(a, P, conQuien) {
+    if (!a || !(a.cofre > 0)) return '';
+    const titulo = '<div class="cf-ant-t">' + mesCofre(a.mes, true) + '</div>';
+    if (a.tipo === 'PAGO') return '<div class="cf-ant pago">' + icoCofre('trofeo') + '<div>' + titulo + '<div class="cf-ant-d"><b>' + montoCofre(a.pago, P) + '</b> · se paga en la planilla de ' + siguienteMesCofre(a.mes) + '</div></div></div>';
+    if (a.tipo === 'CERRADO') return '<div class="cf-ant cerrado">' + icoCofre('candado') + '<div>' + titulo + '<div class="cf-ant-d">Tu cofre de ' + mesCofre(a.mes) + ' quedó cerrado. Revisalo con ' + conQuien + '.</div></div></div>';
+    return '<div class="cf-ant perdido">' + icoCofre('reloj') + '<div>' + titulo + '<div class="cf-ant-d"><s>' + montoCofre(a.cofre, P) + '</s> · se quedó en el cofre</div></div></div>';
+  }
+
+  function misionMesCofre(v, P) {
+    if (v.ok) {
+      const base = EJEMPLO_COFRE[P.moneda] || 100;
+      return '<div class="cf-mision">' + icoCofre('mira') + '<div>Cada ' + montoCofre(base, P) + ' en complementos y productos suma <b>' + montoCofre(base * P.tasas.artista, P) + '</b> a tu cofre.</div></div>';
+    }
+    if (!(v.k > 0) || !P.quedan) return '';
+    const u = Math.pow(10, P.dec || 0);
+    const diario = Math.ceil(v.faltante * u / P.quedan) / u;
+    const sugerida = P.moneda === 'CRC' ? MISIONES_COFRE.find(x => x[0] >= diario) : null;
+    return '<div class="cf-mision">' + icoCofre('mira') + '<div><b>Misión:</b> ' + montoCofre(diario, P) + ' por día en complementos ' + (P.quedan === 1 ? 'hoy, último día del mes.' : 'durante los ' + P.quedan + ' días que quedan.') + (sugerida ? ' Con ' + sugerida[1] + ' lo lográs.' : '') + '</div></div>';
+  }
+
+  function jugadorasCofre(lista, P) {
+    if (!lista || !lista.length) return '<div class="cf-lista"><div class="vacio">Todavía no hay ventas de artistas este mes.</div></div>';
+    return '<div class="cf-lista">' + lista.map(j => {
+      const tipo = j.ok ? 'ok' : j.estado === 'EN_RACHA' ? 'racha' : 'lejos';
+      const texto = j.r === null || j.r === undefined ? 'sin cejas este mes' : pctCofre(j.r, j.ok, P) + (j.ok ? ' · desbloqueada' : ' · le faltan ' + montoCofre(j.faltante, P));
+      return '<div class="cf-jug ' + tipo + '">' + icoCofre(j.ok ? 'abierto' : tipo === 'racha' ? 'fuego' : 'candado') + '<div class="cf-jug-c"><div class="cf-jug-f"><span class="cf-jug-n">' + esc(j.n) + '</span><span class="cf-jug-v">' + texto + '</span></div>' + barraCofre(j.r, j.ok, P) + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function misionTiendaCofre(lista, P) {
+    if (!lista || !lista.length) return '';
+    const racha = lista.filter(j => !j.ok && j.estado === 'EN_RACHA').map(j => j.n.split(' ')[0]);
+    const cerca = lista.filter(j => !j.ok && j.r !== null && j.r !== undefined)[0];
+    const txt = racha.length ? '<b>Misión de hoy:</b> ' + esc(unirCofre(racha)) + '. ' + (racha.length === 1 ? 'Un combo y desbloquea.' : 'Un combo cada una y desbloquean.')
+      : cerca ? '<b>Misión de hoy:</b> acercar a ' + esc(cerca.n.split(' ')[0]) + ', la más cerca del ' + metaCofre(P) + '.'
+      : 'Todas tus jugadoras con cejas ya desbloquearon. ¡A sostenerlo!';
+    return '<div class="cf-mision">' + icoCofre('mira') + '<div>' + txt + '</div></div>';
+  }
+
+  function misionPaisCofre(v, P) {
+    const abajo = v.tiendas.filter(t => !t.ok && t.cuenta);
+    const txt = abajo.length ? '<b>Misión:</b> subir las tiendas de abajo. ' + esc(abajo[0].nombre) + ' es la más cerca' + (abajo[0].faltante ? ' (le faltan ' + montoCofre(abajo[0].faltante, P) + ')' : '') + '.'
+      : 'Todas las tiendas están en ' + metaCofre(P) + ' o más. ¡A sostenerlo!';
+    return '<div class="cf-mision">' + icoCofre('mira') + '<div>' + txt + '</div></div>';
+  }
+
+  function vistaMesCofre(v, P) {
+    let h = '<div class="cf-hud">' + cabCofre('Tu mes', P);
+    if (v.sinVentas) return h + '<p class="cf-nota">Todavía no vemos ventas a tu nombre este mes. Si ya vendiste, avisale a tu coordinadora.</p></div>' + anteriorCofre(v.anterior, P, 'tu coordinadora');
+    h += filaCofre('Cejas', montoCofre(v.k, P));
+    h += filaCofre('Meta ' + metaCofre(P), v.k > 0 ? montoCofre(v.meta, P) : '—');
+    h += filaCofre('Llevás', montoCofre(v.c, P));
+    h += xpCofre(v.r, v.ok, P);
+    h += cajaCofre('Tu cofre', v.cofre, v.ok, P);
+    if (v.ok) h += '<div class="cf-msg open">¡DESBLOQUEADO! Cada venta sigue sumando</div>';
+    else if (v.k > 0) h += '<div class="cf-msg lock">Te faltan ' + montoCofre(v.faltante, P) + ' para abrirlo</div>';
+    else h += '<div class="cf-msg lock">Tu meta aparece con tu primera venta de cejas</div>';
+    h += '</div>' + misionMesCofre(v, P) + anteriorCofre(v.anterior, P, 'tu coordinadora');
+    return h + '<div class="cf-pie">Tu cofre es el ' + tasaCofre(P.tasas.artista) + ' de tus complementos y productos. Montos sin IVA.</div>';
+  }
+
+  function vistaTiendaCofre(v, P) {
+    const abierto = v.ok && v.gestion;
+    let h = '<div class="cf-hud">' + cabCofre('Tu tienda · ' + v.nombre, P);
+    h += filaCofre('Tienda', pctCofre(v.r, v.ok, P) + (v.ok ? '' : ' · faltan ' + montoCofre(v.faltante, P)));
+    h += xpCofre(v.r, v.ok, P);
+    h += cajaCofre('Tu cofre', v.cofre, abierto, P);
+    h += filaCofre(icoCofre('llave') + 'Tienda en ' + metaCofre(P), v.ok ? '✓' : '✗', v.ok ? 'si' : 'no');
+    h += filaCofre(icoCofre('llave') + 'Gestión', v.gestion ? '✓ sin observaciones' : '✗ con observación', v.gestion ? 'si txt' : 'no txt');
+    if (abierto) h += '<div class="cf-msg open">¡DESBLOQUEADO! Cada venta sigue sumando</div>';
+    else if (!v.ok) h += '<div class="cf-msg lock">Faltan ' + montoCofre(v.faltante, P) + ' en complementos para abrirlo</div>';
+    else h += '<div class="cf-msg lock">Tu gestión tiene una observación: revisala con tu coordinadora</div>';
+    h += '</div><div class="section-label">Tus jugadoras · más cerca primero</div>' + jugadorasCofre(v.jugadoras, P) + misionTiendaCofre(v.jugadoras, P) + anteriorCofre(v.anterior, P, 'tu coordinadora');
+    return h + '<div class="cf-pie">Tu cofre es el ' + tasaCofre(P.tasas.admin) + ' de la venta total de la tienda' + (v.dias && v.dias < P.diasMes ? ', proporcional a ' + v.dias + ' de ' + P.diasMes + ' días a cargo' : '') + '. Montos sin IVA.</div>';
+  }
+
+  function tiendaCofre(t, P) {
+    const texto = pctCofre(t.r, t.ok, P) + (t.ok ? ' ✓' : ' · faltan ' + montoCofre(t.faltante, P)) + (t.cuenta ? '' : ' · no cuenta aún');
+    return '<div class="cf-tie' + (t.ok ? ' ok' : '') + (estado.cofreAbierta === t.id ? ' abierta' : '') + '" data-tienda="' + esc(t.id) + '"><div class="cf-jug-f"><span class="cf-tie-n">' + icoCofre(t.ok ? 'abierto' : 'candado') + esc(t.nombre) + '</span><span class="cf-jug-v">' + texto + '<span class="cf-flecha">›</span></span></div>' + barraCofre(t.r, t.ok, P) + jugadorasCofre(t.jugadoras, P) + '</div>';
+  }
+
+  function vistaPaisCofre(v, P) {
+    const propio = v.cofre !== undefined;
+    const abierto = v.llave && v.gestion !== false;
+    let h = '<div class="cf-hud">' + cabCofre(P.nombre, P);
+    h += filaCofre(icoCofre('llave') + 'Llave 1 · País', pctCofre(v.r, v.ok, P) + (v.ok ? ' ✓' : ' ✗'), v.ok ? 'si' : 'no');
+    h += xpCofre(v.r, v.ok, P);
+    h += filaCofre('Tiendas en ' + metaCofre(P) + ' o más', v.n + ' de ' + v.cuentan + (v.n >= v.minimo ? ' ✓' : ' ✗'), v.n >= v.minimo ? 'si' : 'no');
+    if (propio) {
+      h += filaCofre(icoCofre('llave') + 'Llave 2 · Gestión', v.gestion ? '✓ sin observaciones' : '✗ con observación', v.gestion ? 'si txt' : 'no txt');
+      h += cajaCofre('Cofre del mes', v.cofre, abierto, P);
+      if (abierto) h += '<div class="cf-msg open">¡DESBLOQUEADO! Cada venta sigue sumando</div>';
+      else if (!v.ok) h += '<div class="cf-msg lock">Faltan ' + montoCofre(v.faltante, P) + ' en complementos para el ' + metaCofre(P) + ' del país</div>';
+      else if (v.n < v.minimo) h += '<div class="cf-msg lock">' + (v.minimo - v.n === 1 ? 'Falta 1 tienda' : 'Faltan ' + (v.minimo - v.n) + ' tiendas') + ' en ' + metaCofre(P) + ' para abrirlo</div>';
+      else h += '<div class="cf-msg lock">Tu gestión tiene una observación: revisala con gerencia</div>';
+    }
+    h += '</div><div class="section-label">Tus tiendas · mejor primero</div><div class="cf-lista">' + v.tiendas.map(t => tiendaCofre(t, P)).join('') + '</div>' + misionPaisCofre(v, P);
+    if (propio) h += anteriorCofre(v.anterior, P, 'gerencia');
+    return h + '<div class="cf-pie">' + (propio ? 'Tu cofre es el ' + tasaCofre(P.tasas.coord) + ' de la venta total del país. ' : '') + 'Tocá una tienda para ver a sus jugadoras. Montos sin IVA.</div>';
+  }
+
+  function tituloVistaCofre(v, d) {
+    if (v.tipo === 'MES') return 'Tu mes';
+    if (v.tipo === 'TIENDA') return v.nombre;
+    return d.paises[v.p] ? d.paises[v.p].nombre : v.p;
+  }
+
+  function llenarComoCofre(d) {
+    const sel = document.getElementById('cofre-como');
+    const lista = d.lista || [];
+    const clave = lista.map(x => x.id).join(',');
+    if (sel.dataset.clave !== clave) {
+      const grupos = [['COORD', 'Coordinación'], ['ADMIN', 'Administradoras'], ['ARTISTA', 'Artistas']];
+      sel.innerHTML = '<option value="">Vista general · modo pruebas</option>' + grupos.map(g => {
+        const xs = lista.filter(x => x.tipo === g[0]);
+        return xs.length ? '<optgroup label="' + g[1] + '">' + xs.map(x => '<option value="' + esc(x.id) + '">' + esc(x.n + (x.d ? ' · ' + x.d : '')) + '</option>').join('') + '</optgroup>' : '';
+      }).join('');
+      sel.dataset.clave = clave;
+    }
+    sel.value = estado.cofreComo || '';
+  }
+
+  function pintarCofre() {
+    const d = estado.cofre;
+    const cuerpo = document.getElementById('cofre-cuerpo');
+    const tabs = document.getElementById('cofre-tabs');
+    const sel = document.getElementById('cofre-como');
+    const pie = document.getElementById('cofre-actualizado');
+    if (!d || !d.ok) {
+      tabs.hidden = true;
+      sel.hidden = true;
+      pie.textContent = '';
+      cuerpo.innerHTML = '<div class="vacio">Cargando tu cofre…</div>';
+      return;
+    }
+    sel.hidden = !d.total;
+    if (d.total) llenarComoCofre(d);
+    const vistas = d.vistas || [];
+    if (!(estado.cofreTab < vistas.length)) estado.cofreTab = 0;
+    tabs.hidden = vistas.length < 2;
+    tabs.innerHTML = vistas.map((v, i) => '<button class="cf-tab' + (i === estado.cofreTab ? ' activa' : '') + '" data-tab="' + i + '">' + esc(tituloVistaCofre(v, d)) + '</button>').join('');
+    const v = vistas[estado.cofreTab];
+    const P = v ? d.paises[v.p] : null;
+    document.getElementById('cofre-sub').textContent = P ? mesCofre(P.mes, true) + ' · nivel ' + metaCofre(P) : 'Modo pruebas';
+    const aviso = d.como ? '<div class="cf-como-aviso">Modo pruebas: estás viendo exactamente lo que ve <b>' + esc(d.como.nombre) + '</b> en su app.</div>' : '';
+    if (!v) {
+      cuerpo.innerHTML = aviso + '<div class="vacio">' + (d.como ? 'Esta persona no tiene cofre en la app.' : 'Todavía no hay países activos.') + '</div>';
+      pie.textContent = '';
+      return;
+    }
+    cuerpo.innerHTML = aviso + (v.tipo === 'MES' ? vistaMesCofre(v, P) : v.tipo === 'TIENDA' ? vistaTiendaCofre(v, P) : vistaPaisCofre(v, P));
+    pie.textContent = actualizadoCofre(P);
+    requestAnimationFrame(() => requestAnimationFrame(() => cuerpo.querySelectorAll('[data-w]').forEach(el => { el.style.width = el.dataset.w + '%'; })));
   }
 
   const ESTADOS_HISTORIAL = {
