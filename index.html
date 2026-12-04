@@ -1581,7 +1581,7 @@
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
   const CLAVE_COFRE = 'samsara_cofre';
-  const VERSION = '2026.12.04.2';
+  const VERSION = '2026.12.04.3';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -3374,7 +3374,7 @@
     reloj: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>'
   };
   const MONEDAS_COFRE = { CRC: '₡', COP: '$', USD: '$', EUR: '€' };
-  const EJEMPLO_COFRE = { CRC: 10000, COP: 100000, USD: 100, EUR: 100 };
+  const EJEMPLO_COFRE = { CRC: 10000, COP: 10000, USD: 100, EUR: 100 };
   const MISIONES_COFRE = [[3833, 'un labio superior al día'], [4500, 'un laminado cada dos días'], [5667, 'un lápiz o un aceite al día'], [9500, 'un combo (labio + lápiz) al día']];
   const MESES_COFRE = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -3439,6 +3439,10 @@
     document.getElementById('cofre-cuerpo').innerHTML = '<div class="vacio">Cargando…</div>';
     document.getElementById('cofre-actualizado').textContent = '';
     cargarCofre(true);
+  }
+
+  function tratoCofre(P, vos, tu) {
+    return P && P.trato === 'TU' ? tu : vos;
   }
 
   function icoCofre(nombre, clase) {
@@ -3521,8 +3525,8 @@
   function anteriorCofre(a, P, conQuien) {
     if (!a || !(a.cofre > 0)) return '';
     const titulo = '<div class="cf-ant-t">' + mesCofre(a.mes, true) + '</div>';
-    if (a.tipo === 'PAGO') return '<div class="cf-ant pago">' + icoCofre('trofeo') + '<div>' + titulo + '<div class="cf-ant-d"><b>' + montoCofre(a.pago, P) + '</b> · se paga en la planilla de ' + siguienteMesCofre(a.mes) + '</div></div></div>';
-    if (a.tipo === 'CERRADO') return '<div class="cf-ant cerrado">' + icoCofre('candado') + '<div>' + titulo + '<div class="cf-ant-d">Tu cofre de ' + mesCofre(a.mes) + ' quedó cerrado. Revisalo con ' + conQuien + '.</div></div></div>';
+    if (a.tipo === 'PAGO') return '<div class="cf-ant pago">' + icoCofre('trofeo') + '<div>' + titulo + '<div class="cf-ant-d"><b>' + montoCofre(a.pago, P) + '</b> · se paga en la ' + tratoCofre(P, 'planilla', 'nómina') + ' de ' + siguienteMesCofre(a.mes) + '</div></div></div>';
+    if (a.tipo === 'CERRADO') return '<div class="cf-ant cerrado">' + icoCofre('candado') + '<div>' + titulo + '<div class="cf-ant-d">Tu cofre de ' + mesCofre(a.mes) + ' quedó cerrado. ' + tratoCofre(P, 'Revisalo', 'Revísalo') + ' con ' + conQuien + '.</div></div></div>';
     return '<div class="cf-ant perdido">' + icoCofre('reloj') + '<div>' + titulo + '<div class="cf-ant-d"><s>' + montoCofre(a.cofre, P) + '</s> · se quedó en el cofre</div></div></div>';
   }
 
@@ -3535,7 +3539,7 @@
     const u = Math.pow(10, P.dec || 0);
     const diario = Math.ceil(v.faltante * u / P.quedan) / u;
     const sugerida = P.moneda === 'CRC' ? MISIONES_COFRE.find(x => x[0] >= diario) : null;
-    return '<div class="cf-mision">' + icoCofre('mira') + '<div><b>Misión:</b> ' + montoCofre(diario, P) + ' por día en complementos ' + (P.quedan === 1 ? 'hoy, último día del mes.' : 'durante los ' + P.quedan + ' días que quedan.') + (sugerida ? ' Con ' + sugerida[1] + ' lo lográs.' : '') + '</div></div>';
+    return '<div class="cf-mision">' + icoCofre('mira') + '<div><b>Misión:</b> ' + montoCofre(diario, P) + ' por día en complementos ' + (P.quedan === 1 ? 'hoy, último día del mes.' : 'durante los ' + P.quedan + ' días que quedan.') + (sugerida ? ' Con ' + sugerida[1] + ' lo lográs.' : P.trato === 'TU' ? ' Una venta extra al día te acerca.' : '') + '</div></div>';
   }
 
   function jugadorasCofre(lista, P) {
@@ -3557,6 +3561,13 @@
     return '<div class="cf-mision">' + icoCofre('mira') + '<div>' + txt + '</div></div>';
   }
 
+  function misionJugadorasCofre(lista, P) {
+    const faltan = lista.filter(j => !j.ok && j.r !== null && j.r !== undefined);
+    if (!faltan.length) return '<div class="cf-mision">' + icoCofre('mira') + '<div>Todas tus jugadoras con cejas ya desbloquearon. ¡A sostenerlo!</div></div>';
+    const siguientes = faltan.slice(1, 4).map(j => j.n.split(' ')[0]);
+    return '<div class="cf-mision">' + icoCofre('mira') + '<div><b>Misión:</b> ' + esc(faltan[0].n) + ' necesita ' + montoCofre(faltan[0].faltante, P) + '.' + (siguientes.length ? ' Después ' + esc(unirCofre(siguientes)) + '.' : '') + '</div></div>';
+  }
+
   function misionPaisCofre(v, P) {
     const abajo = v.tiendas.filter(t => !t.ok && t.cuenta);
     const txt = abajo.length ? '<b>Misión:</b> subir las tiendas de abajo. ' + esc(abajo[0].nombre) + ' es la más cerca' + (abajo[0].faltante ? ' (le faltan ' + montoCofre(abajo[0].faltante, P) + ')' : '') + '.'
@@ -3566,10 +3577,10 @@
 
   function vistaMesCofre(v, P) {
     let h = '<div class="cf-hud">' + cabCofre('Tu mes', P);
-    if (v.sinVentas) return h + '<p class="cf-nota">Todavía no vemos ventas a tu nombre este mes. Si ya vendiste, avisale a tu coordinadora.</p></div>' + anteriorCofre(v.anterior, P, 'tu coordinadora');
+    if (v.sinVentas) return h + '<p class="cf-nota">Todavía no vemos ventas a tu nombre este mes. Si ya vendiste, ' + tratoCofre(P, 'avisale', 'avísale') + ' a tu coordinadora.</p></div>' + anteriorCofre(v.anterior, P, 'tu coordinadora');
     h += filaCofre('Cejas', montoCofre(v.k, P));
     h += filaCofre('Meta ' + metaCofre(P), v.k > 0 ? montoCofre(v.meta, P) : '—');
-    h += filaCofre('Llevás', montoCofre(v.c, P));
+    h += filaCofre(tratoCofre(P, 'Llevás', 'Llevas'), montoCofre(v.c, P));
     h += xpCofre(v.r, v.ok, P);
     h += cajaCofre('Tu cofre', v.cofre, v.ok, P);
     if (v.ok) h += '<div class="cf-msg open">¡DESBLOQUEADO! Cada venta sigue sumando</div>';
@@ -3605,18 +3616,20 @@
     let h = '<div class="cf-hud">' + cabCofre(P.nombre, P);
     h += filaCofre(icoCofre('llave') + 'Llave 1 · País', pctCofre(v.r, v.ok, P) + (v.ok ? ' ✓' : ' ✗'), v.ok ? 'si' : 'no');
     h += xpCofre(v.r, v.ok, P);
-    h += filaCofre('Tiendas en ' + metaCofre(P) + ' o más', v.n + ' de ' + v.cuentan + (v.n >= v.minimo ? ' ✓' : ' ✗'), v.n >= v.minimo ? 'si' : 'no');
+    if (v.minimo > 0) h += filaCofre('Tiendas en ' + metaCofre(P) + ' o más', v.n + ' de ' + v.cuentan + (v.n >= v.minimo ? ' ✓' : ' ✗'), v.n >= v.minimo ? 'si' : 'no');
     if (propio) {
       h += filaCofre(icoCofre('llave') + 'Llave 2 · Gestión', v.gestion ? '✓ sin observaciones' : '✗ con observación', v.gestion ? 'si txt' : 'no txt');
       h += cajaCofre('Cofre del mes', v.cofre, abierto, P);
       if (abierto) h += '<div class="cf-msg open">¡DESBLOQUEADO! Cada venta sigue sumando</div>';
       else if (!v.ok) h += '<div class="cf-msg lock">Faltan ' + montoCofre(v.faltante, P) + ' en complementos para el ' + metaCofre(P) + ' del país</div>';
       else if (v.n < v.minimo) h += '<div class="cf-msg lock">' + (v.minimo - v.n === 1 ? 'Falta 1 tienda' : 'Faltan ' + (v.minimo - v.n) + ' tiendas') + ' en ' + metaCofre(P) + ' para abrirlo</div>';
-      else h += '<div class="cf-msg lock">Tu gestión tiene una observación: revisala con gerencia</div>';
+      else h += '<div class="cf-msg lock">Tu gestión tiene una observación: ' + tratoCofre(P, 'revisala', 'revísala') + ' con gerencia</div>';
     }
-    h += '</div><div class="section-label">Tus tiendas · mejor primero</div><div class="cf-lista">' + v.tiendas.map(t => tiendaCofre(t, P)).join('') + '</div>' + misionPaisCofre(v, P);
+    h += '</div><div class="section-label">Tus tiendas · mejor primero</div><div class="cf-lista">' + v.tiendas.map(t => tiendaCofre(t, P)).join('') + '</div>';
+    if (v.jugadoras) h += '<div class="section-label">Tus jugadoras · más cerca primero</div>' + jugadorasCofre(v.jugadoras, P) + misionJugadorasCofre(v.jugadoras, P);
+    else h += misionPaisCofre(v, P);
     if (propio) h += anteriorCofre(v.anterior, P, 'gerencia');
-    return h + '<div class="cf-pie">' + (propio ? 'Tu cofre es el ' + tasaCofre(P.tasas.coord) + ' de la venta total del país. ' : '') + 'Tocá una tienda para ver a sus jugadoras. Montos sin IVA.</div>';
+    return h + '<div class="cf-pie">' + (propio ? 'Tu cofre es el ' + tasaCofre(P.tasas.coord) + ' de la venta total del país. ' : '') + tratoCofre(P, 'Tocá', 'Toca') + ' una tienda para ver a sus jugadoras. Montos sin IVA.</div>';
   }
 
   function tituloVistaCofre(v, d) {
