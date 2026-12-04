@@ -1491,7 +1491,7 @@
   const CLAVE_RECONOCIMIENTOS = 'samsara_reconocimientos';
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
-  const VERSION = '2026.12.03.2';
+  const VERSION = '2026.12.04.1';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -2843,7 +2843,7 @@
     if (data.codigo === 'DIA_LIBRE') {
       return configurarResultado({
         claseIcono: 'alert', icono: '🌿', color: 'amber', etiqueta: 'Día libre',
-        titulo: 'Hoy tenés el día libre', desc: mensaje,
+        titulo: 'Tu horario dice día libre', desc: mensaje,
         filas: [['Hora registrada', horaReg], ['Sucursal', tienda]]
       });
     }
