@@ -1581,7 +1581,7 @@
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
   const CLAVE_COFRE = 'samsara_cofre';
-  const VERSION = '2026.12.04.3';
+  const VERSION = '2026.12.06.1';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -2814,7 +2814,7 @@
     const momento = new Date(ahora().getTime());
     const textoPaso = document.querySelector('#pasos [data-paso="1"] .paso-texto');
     textoPaso.textContent = 'Registrando tu marca';
-    const demora = setTimeout(() => { textoPaso.textContent = 'Está tardando más de lo normal. No cierres la app…'; }, 8000);
+    const demora = setTimeout(() => { textoPaso.textContent = 'Hay muchas marcas en este momento. No cierres la app ni vuelvas a acercar la tarjeta…'; }, 8000);
     try {
       if (estado.verificacion && estado.verificacion.offline && !navigator.onLine) throw new Error('sin red');
       const data = await llamar({
@@ -2835,6 +2835,11 @@
         Object.assign(data, { ok: true, codigo: 'MARCA_OK', tipo_marca: modo === 'SIN_ALMUERZO' ? 'SALIDA' : (estado.verificacion && estado.verificacion.tipo_marca_siguiente !== 'VISITA' ? estado.verificacion.tipo_marca_siguiente : estado.verificacion && estado.verificacion.tipo_marca_alterna), mensaje: 'Tu marca quedó registrada.' });
         estado.cargandoPerfil = null;
         cargarPerfil().catch(() => {});
+      }
+      if (!data.ok && data.codigo === 'MARCA_DUPLICADA') {
+        estado.cargandoPerfil = null;
+        await Promise.race([cargarPerfil().catch(() => null), new Promise(r => setTimeout(r, 6000))]);
+        return mostrarYaRegistrada();
       }
       if (data.ok && data.tipo_marca === 'ALMUERZO_SALIDA') {
         estado.almuerzo = { inicio: ahora().toISOString(), duracion: data.duracion_almuerzo_min || 60 };
@@ -2901,6 +2906,20 @@
     document.getElementById('btn-res-principal').textContent = o.boton || 'Volver al inicio';
     document.getElementById('res-cerrar').hidden = !(ES_IOS && !ES_ICONO && ID_TIENDA);
     mostrar('screen-resultado');
+  }
+
+  function mostrarYaRegistrada() {
+    sonido('ok');
+    const dia = diaDeHoy();
+    const ultima = dia && dia.marcas.length ? dia.marcas[dia.marcas.length - 1] : null;
+    const nombreTipo = ultima ? (NOMBRES_MARCA[ultima.tipo] || 'Marca') : 'Marca';
+    const filas = ultima ? [['Tipo de marca', nombreTipo], ['Hora registrada', hora12(ultima.hora), 'green']] : [];
+    configurarResultado({
+      claseIcono: 'success', icono: '✓', color: 'green', etiqueta: 'Ya estaba registrada',
+      titulo: ultima ? 'Tu ' + nombreTipo.toLowerCase() + ' ya quedó registrada' : 'Tu marca ya quedó registrada',
+      desc: 'La marca se guardó en el primer intento. No tenés que hacer nada más.',
+      filas: filas
+    });
   }
 
   function mostrarResultado(data, ubicacion) {
