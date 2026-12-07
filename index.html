@@ -1573,6 +1573,7 @@
   const CLAVE_SOLICITUDES = 'samsara_solicitudes';
   const CLAVE_NOMINA = 'samsara_nomina';
   const CLAVE_NOMINA_EN = 'samsara_nomina_en';
+  const CLAVE_MS_PREVIA = 'samsara_ms_previa';
   const CLAVE_TIENDA = 'samsara_tienda_';
   const CLAVE_DOCUMENTOS = 'samsara_documentos';
   const CLAVE_COLA = 'samsara_cola';
@@ -1581,7 +1582,7 @@
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
   const CLAVE_COFRE = 'samsara_cofre';
-  const VERSION = '2026.12.06.1';
+  const VERSION = '2026.12.06.2';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -2817,6 +2818,7 @@
     const demora = setTimeout(() => { textoPaso.textContent = 'Hay muchas marcas en este momento. No cierres la app ni vuelvas a acercar la tarjeta…'; }, 8000);
     try {
       if (estado.verificacion && estado.verificacion.offline && !navigator.onLine) throw new Error('sin red');
+      const inicioLlamada = Date.now();
       const data = await llamar({
         accion: 'registrar_marca',
         token: estado.dispositivo,
@@ -2827,8 +2829,10 @@
         lng: ubicacion.lng,
         user_agent: navigator.userAgent,
         modo: modo === 'SIN_ALMUERZO' ? 'MARCA' : modo,
-        sin_almuerzo: modo === 'SIN_ALMUERZO' ? true : undefined
+        sin_almuerzo: modo === 'SIN_ALMUERZO' ? true : undefined,
+        ms_previa: Number(leer(CLAVE_MS_PREVIA)) || undefined
       }, false, 45000);
+      guardar(CLAVE_MS_PREVIA, String(Date.now() - inicioLlamada));
       clearTimeout(demora);
       textoPaso.textContent = 'Registrando tu marca';
       if (!data.ok && data.codigo === 'MARCA_DUPLICADA' && data._reintento) {
