@@ -946,6 +946,17 @@
     .cf-msg { margin-top: 10px; padding: 9px 10px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.4; }
     .cf-msg.lock { background: #2A2216; color: var(--hud-oro-claro); border: 1px solid var(--hud-oro); }
     .cf-msg.open { background: var(--hud-oro); color: #0A0A0A; }
+    .cf-fila b small { font-family: inherit; font-size: 12px; font-weight: 600; margin-left: 7px; }
+    .cf-fila b.pos, .cf-caja.abierto .monto, .cf-his-f b.pos { color: #6FD3A0; }
+    .cf-fila b.neg, .cf-caja.cerrado .monto, .cf-his-f b.neg { color: #F08A7A; }
+    .cf-mision p { margin: 0 0 7px; }
+    .cf-mision p:last-child { margin-bottom: 0; }
+    .cf-his { margin-top: 14px; border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+    .cf-his-t { padding: 9px 13px; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); background: var(--cream-dim); }
+    .cf-his-f { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 13px; font-size: 13px; border-top: 1px solid var(--border-soft); }
+    .cf-his-f span:first-child { flex: 1; text-transform: capitalize; }
+    .cf-his-f span + span { font-family: var(--mono); color: var(--text-muted); }
+    .cf-his-f b { font-family: var(--mono); font-weight: 600; text-align: right; }
     .cf-nota { font-size: 13.5px; color: rgba(238,238,238,0.75); line-height: 1.55; padding: 6px 0 2px; }
     .cf-mision { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; border: 1px solid var(--border); border-left: 3px solid var(--gold); background: var(--gold-dim); border-radius: 12px; padding: 11px 13px; font-size: 13px; line-height: 1.5; }
     .cf-mision .cf-ico { margin-top: 2px; }
@@ -1582,7 +1593,7 @@
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
   const CLAVE_COFRE = 'samsara_cofre';
-  const VERSION = '2026.12.06.2';
+  const VERSION = '2026.12.07.1';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -3398,7 +3409,10 @@
   };
   const MONEDAS_COFRE = { CRC: '₡', COP: '$', USD: '$', EUR: '€' };
   const EJEMPLO_COFRE = { CRC: 10000, COP: 10000, USD: 100, EUR: 100 };
-  const MISIONES_COFRE = [[3833, 'un labio superior al día'], [4500, 'un laminado cada dos días'], [5667, 'un lápiz o un aceite al día'], [9500, 'un combo (labio + lápiz) al día']];
+  const MIX_COFRE = {
+    CRC: { paso: 100, dis: 11062, combo: 9735, sup: 12301, lev: 17257, promo: { dias: [1, 3], nombre: 'L&M' } },
+    COP: { paso: 1000, dis: 79900 / 1.19, combo: 49000 / 1.19, sup: 84900 / 1.19, lev: 119900 / 1.19 }
+  };
   const MESES_COFRE = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
   async function llamarCofre(datos) {
@@ -3553,16 +3567,62 @@
     return '<div class="cf-ant perdido">' + icoCofre('reloj') + '<div>' + titulo + '<div class="cf-ant-d"><s>' + montoCofre(a.cofre, P) + '</s> · se quedó en el cofre</div></div></div>';
   }
 
+  function diaSemanaCofre(fecha) {
+    const p = String(fecha || '').split('-').map(Number);
+    return p.length === 3 ? new Date(p[0], p[1] - 1, p[2]).getDay() : -1;
+  }
+
+  function difCofre(r, ok, P) {
+    const t = pctCofre(r, ok, P);
+    if (t === '—') return '';
+    const dec = (t.split(',')[1] || '').replace('%', '').length;
+    return Math.abs(Number(t.replace('%', '').replace(',', '.')) - P.meta * 100).toFixed(dec).replace('.', ',') + '%';
+  }
+
+  function mixCofre(objetivo, M) {
+    let resto = objetivo, lev = 0, sup = 0;
+    if (resto >= M.lev) { lev++; resto -= M.lev; }
+    if (resto >= M.sup * 0.6) { sup++; resto -= M.sup; }
+    while (resto > 3 * M.combo) { lev++; resto -= M.lev; }
+    const combo = resto > 0 ? Math.ceil(resto / M.combo - 1e-9) : 0;
+    const partes = [];
+    if (lev) partes.push(lev + (lev === 1 ? ' levantamiento de pestañas' : ' levantamientos de pestañas'));
+    if (sup) partes.push(sup + (sup === 1 ? ' superlaminado' : ' superlaminados'));
+    if (combo) partes.push(combo + (combo === 1 ? ' clienta con labio + mentón' : ' clientas con labio + mentón'));
+    return unirCofre(partes);
+  }
+
   function misionMesCofre(v, P) {
-    if (v.ok) {
-      const base = EJEMPLO_COFRE[P.moneda] || 100;
-      return '<div class="cf-mision">' + icoCofre('mira') + '<div>Cada ' + montoCofre(base, P) + ' en complementos y productos suma <b>' + montoCofre(base * P.tasas.artista, P) + '</b> a tu cofre.</div></div>';
+    const base = EJEMPLO_COFRE[P.moneda] || 100;
+    const suma = 'Cada ' + montoCofre(base, P) + ' en complementos y productos suma <b>' + montoCofre(base * P.tasas.artista, P) + '</b> a tu cofre.';
+    if (!(v.k > 0) || !P.quedan) return v.ok ? '<div class="cf-mision">' + icoCofre('mira') + '<div>' + suma + '</div></div>' : '';
+    const M = MIX_COFRE[P.moneda];
+    const paso = M ? M.paso : Math.pow(10, -(P.dec || 0));
+    const techo = n => Math.ceil(n / paso - 1e-9) * paso;
+    const ritmo = v.k / Math.max(1, P.dia - 0.5);
+    const sostener = techo(ritmo * P.meta);
+    const cerrar = v.ok ? 0 : techo(v.faltante / P.quedan);
+    const hoy = sostener + cerrar;
+    let h = v.ok
+      ? '<p><b>Para mantenerlo abierto:</b> ' + montoCofre(sostener, P) + ' al día en complementos, con tu ritmo de cejas.</p>'
+      : '<p><b>Misión de hoy:</b> ' + montoCofre(hoy, P) + ' en complementos. ' + montoCofre(sostener, P) + ' los piden tus cejas de un día normal y ' + montoCofre(cerrar, P) + ' van cerrando lo que te falta' + (P.quedan === 1 ? ': hoy es el último día.' : ' en los ' + P.quedan + ' días que quedan.') + '</p>';
+    if (M) {
+      const n = Math.round(ritmo / M.dis);
+      h += '<p><b>Mix para lograrlo' + (n >= 2 ? ' con tus ' + n + ' diseños del día' : '') + ':</b> ' + mixCofre(hoy, M) + '.</p>';
+      if (M.promo && M.promo.dias.indexOf(diaSemanaCofre(P.hoy)) > -1) h += '<p><b>Hoy es día de promo ' + esc(M.promo.nombre) + ':</b> llegan más clientas y cada diseño de promo pide menos. Con labio + mentón o un lápiz por clienta ' + tratoCofre(P, 'quedás', 'quedas') + ' por encima de la meta.</p>';
     }
-    if (!(v.k > 0) || !P.quedan) return '';
-    const u = Math.pow(10, P.dec || 0);
-    const diario = Math.ceil(v.faltante * u / P.quedan) / u;
-    const sugerida = P.moneda === 'CRC' ? MISIONES_COFRE.find(x => x[0] >= diario) : null;
-    return '<div class="cf-mision">' + icoCofre('mira') + '<div><b>Misión:</b> ' + montoCofre(diario, P) + ' por día en complementos ' + (P.quedan === 1 ? 'hoy, último día del mes.' : 'durante los ' + P.quedan + ' días que quedan.') + (sugerida ? ' Con ' + sugerida[1] + ' lo lográs.' : P.trato === 'TU' ? ' Una venta extra al día te acerca.' : '') + '</div></div>';
+    h += '<p>' + (v.ok ? suma : 'Cada diseño sube tu meta: ' + tratoCofre(P, 'ofrecé', 'ofrece') + ' un complemento a cada clienta de cejas.') + '</p>';
+    return '<div class="cf-mision">' + icoCofre('mira') + '<div>' + h + '</div></div>';
+  }
+
+  function historialCofre(v, P, conQuien) {
+    if (!v.historial || !v.historial.length) return anteriorCofre(v.anterior, P, conQuien);
+    const filas = v.historial.map(a => {
+      const pago = a.tipo === 'PAGO';
+      const fin = pago ? montoCofre(a.pago, P) : a.tipo === 'CERRADO' ? 'quedó cerrado' : 'no abrió';
+      return '<div class="cf-his-f"><span>' + mesCofre(a.mes, true) + '</span><span>' + (a.r === null || a.r === undefined ? '' : pctCofre(a.r, !!a.ok, P)) + '</span><b class="' + (pago ? 'pos' : 'neg') + '">' + fin + '</b></div>';
+    }).join('');
+    return anteriorCofre(v.historial[0], P, conQuien) + '<div class="cf-his"><div class="cf-his-t">Tu historial</div>' + filas + '</div>';
   }
 
   function jugadorasCofre(lista, P) {
@@ -3600,16 +3660,19 @@
 
   function vistaMesCofre(v, P) {
     let h = '<div class="cf-hud">' + cabCofre('Tu mes', P);
-    if (v.sinVentas) return h + '<p class="cf-nota">Todavía no vemos ventas a tu nombre este mes. Si ya vendiste, ' + tratoCofre(P, 'avisale', 'avísale') + ' a tu coordinadora.</p></div>' + anteriorCofre(v.anterior, P, 'tu coordinadora');
+    if (v.sinVentas) return h + '<p class="cf-nota">Todavía no vemos ventas a tu nombre este mes. Si ya vendiste, ' + tratoCofre(P, 'avisale', 'avísale') + ' a tu coordinadora.</p></div>' + historialCofre(v, P, 'tu coordinadora');
     h += filaCofre('Cejas', montoCofre(v.k, P));
     h += filaCofre('Meta ' + metaCofre(P), v.k > 0 ? montoCofre(v.meta, P) : '—');
-    h += filaCofre(tratoCofre(P, 'Llevás', 'Llevas'), montoCofre(v.c, P));
+    h += filaCofre(tratoCofre(P, 'Llevás', 'Llevas'), montoCofre(v.c, P) + (v.k > 0 ? '<small>' + pctCofre(v.r, v.ok, P) + '</small>' : ''), v.k > 0 ? (v.ok ? 'pos' : 'neg') : '');
+    if (v.k > 0) h += v.ok
+      ? filaCofre('Vas arriba por', montoCofre(v.c - v.meta, P) + '<small>+' + difCofre(v.r, true, P) + '</small>', 'pos')
+      : filaCofre('Te falta', montoCofre(v.faltante, P) + '<small>' + difCofre(v.r, false, P) + '</small>', 'neg');
     h += xpCofre(v.r, v.ok, P);
     h += cajaCofre('Tu cofre', v.cofre, v.ok, P);
     if (v.ok) h += '<div class="cf-msg open">¡DESBLOQUEADO! Cada venta sigue sumando</div>';
-    else if (v.k > 0) h += '<div class="cf-msg lock">Te faltan ' + montoCofre(v.faltante, P) + ' para abrirlo</div>';
+    else if (v.k > 0) h += '<div class="cf-msg lock">Te faltan ' + montoCofre(v.faltante, P) + ' (' + difCofre(v.r, false, P) + ') para abrirlo</div>';
     else h += '<div class="cf-msg lock">Tu meta aparece con tu primera venta de cejas</div>';
-    h += '</div>' + misionMesCofre(v, P) + anteriorCofre(v.anterior, P, 'tu coordinadora');
+    h += '</div>' + misionMesCofre(v, P) + historialCofre(v, P, 'tu coordinadora');
     return h + '<div class="cf-pie">Tu cofre es el ' + tasaCofre(P.tasas.artista) + ' de tus complementos y productos. Montos sin IVA.</div>';
   }
 
@@ -3624,7 +3687,7 @@
     if (abierto) h += '<div class="cf-msg open">¡DESBLOQUEADO! Cada venta sigue sumando</div>';
     else if (!v.ok) h += '<div class="cf-msg lock">Faltan ' + montoCofre(v.faltante, P) + ' en complementos para abrirlo</div>';
     else h += '<div class="cf-msg lock">Tu gestión tiene una observación: revisala con tu coordinadora</div>';
-    h += '</div><div class="section-label">Tus jugadoras · más cerca primero</div>' + jugadorasCofre(v.jugadoras, P) + misionTiendaCofre(v.jugadoras, P) + anteriorCofre(v.anterior, P, 'tu coordinadora');
+    h += '</div><div class="section-label">Tus jugadoras · más cerca primero</div>' + jugadorasCofre(v.jugadoras, P) + misionTiendaCofre(v.jugadoras, P) + historialCofre(v, P, 'tu coordinadora');
     return h + '<div class="cf-pie">Tu cofre es el ' + tasaCofre(P.tasas.admin) + ' de la venta total de la tienda' + (v.dias && v.dias < P.diasMes ? ', proporcional a ' + v.dias + ' de ' + P.diasMes + ' días a cargo' : '') + '. Montos sin IVA.</div>';
   }
 
@@ -3651,7 +3714,7 @@
     h += '</div><div class="section-label">Tus tiendas · mejor primero</div><div class="cf-lista">' + v.tiendas.map(t => tiendaCofre(t, P)).join('') + '</div>';
     if (v.jugadoras) h += '<div class="section-label">Tus jugadoras · más cerca primero</div>' + jugadorasCofre(v.jugadoras, P) + misionJugadorasCofre(v.jugadoras, P);
     else h += misionPaisCofre(v, P);
-    if (propio) h += anteriorCofre(v.anterior, P, 'gerencia');
+    if (propio) h += historialCofre(v, P, 'gerencia');
     return h + '<div class="cf-pie">' + (propio ? 'Tu cofre es el ' + tasaCofre(P.tasas.coord) + ' de la venta total del país. ' : '') + tratoCofre(P, 'Tocá', 'Toca') + ' una tienda para ver a sus jugadoras. Montos sin IVA.</div>';
   }
 
