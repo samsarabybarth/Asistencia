@@ -1648,7 +1648,7 @@
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
   const CLAVE_COFRE = 'samsara_cofre';
-  const VERSION = '2026.12.11.1';
+  const VERSION = '2026.12.11.2';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -2099,9 +2099,15 @@
 
   const cumpleEstado = { clave: '', raf: 0 };
 
+  function perfilDeHoy() {
+    const d = ahora();
+    const hoy = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return !!estado.perfil && estado.perfil.hoy === hoy;
+  }
+
   function revisarCumple(contexto, data) {
     const c = estado.perfil && estado.perfil.cumple;
-    if (!c || !c.fase || !c.fecha) return;
+    if (!c || !c.fase || !c.fecha || !perfilDeHoy()) return;
     if (!document.getElementById('cumple').hidden) return;
     const clave = CLAVE_CUMPLE + c.fase + '_' + c.fecha;
     if (leer(clave)) return;
@@ -2266,7 +2272,7 @@
 
   function pintarCumpleEquipo() {
     const caja = document.getElementById('cumple-equipo');
-    const lista = (estado.perfil && estado.perfil.cumple_equipo) || [];
+    const lista = (perfilDeHoy() && estado.perfil.cumple_equipo) || [];
     caja.hidden = !lista.length;
     if (!lista.length) return;
     const nombres = lista.map(x => x.nombre);
