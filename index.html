@@ -1648,7 +1648,7 @@
   const CLAVE_SONIDO = 'samsara_sonido';
   const CLAVE_JINGLE = 'samsara_jingle';
   const CLAVE_COFRE = 'samsara_cofre';
-  const VERSION = '2026.12.11.2';
+  const VERSION = '2026.12.11.3';
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
   const TIPOS_SOLICITUD = {
@@ -2279,8 +2279,8 @@
     const unidos = nombres.length === 1 ? nombres[0] : nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1];
     document.getElementById('ce-titulo').textContent = (lista.length === 1 ? 'Hoy cumple años ' : 'Hoy cumplen años ') + unidos;
     document.getElementById('ce-texto').textContent = lista.length === 1
-      ? (lista[0].lugar ? lista[0].lugar + ' · ' : '') + '¡No olvidés saludarla!'
-      : '¡No olvidés saludarlas!';
+      ? (lista[0].lugar ? lista[0].lugar + ' · ' : '') + '¡Mandale un saludo!'
+      : lista.map(x => x.lugar).filter(Boolean).join(' · ') + (lista.some(x => x.lugar) ? ' · ' : '') + '¡Mandales un saludo!';
   }
 
   function abrirDemoCumple() {
@@ -2296,12 +2296,12 @@
         if (tipo === 'EQUIPO') {
           const fondo = document.createElement('div');
           fondo.className = 'cumple-demo-fondo';
-          fondo.innerHTML = '<div class="cumple-demo-nota">Así lo ve el resto del equipo de Colombia al abrir la app ese día, arriba en su inicio:</div>';
+          fondo.innerHTML = '<div class="cumple-demo-nota">Así lo ve todo el personal al abrir la app ese día, arriba en su inicio:</div>';
           const tarjeta = document.getElementById('cumple-equipo').cloneNode(true);
           tarjeta.id = '';
           tarjeta.hidden = false;
           tarjeta.querySelector('.ce-titulo').textContent = 'Hoy cumple años Karen Viviana';
-          tarjeta.querySelector('.ce-texto').textContent = 'Formación · Colombia · ¡No olvidés saludarla!';
+          tarjeta.querySelector('.ce-texto').textContent = 'Formación · Colombia · ¡Mandale un saludo!';
           fondo.appendChild(tarjeta);
           document.body.appendChild(fondo);
           return;
