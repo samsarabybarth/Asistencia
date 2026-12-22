@@ -696,7 +696,7 @@
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzJWFD4TGISMj0SgmTr_wAzlBMIajOBtervREZUQ47NKuLNRDJKcwSZZ1UaMzXtwqFZ/exec';
   const CLAVE_SESION = 'samsara_panel';
   const CLAVE_EQUIPO = 'samsara_panel_equipo';
-  const VERSION = '2026.12.21.1';
+  const VERSION = '2026.12.22.1';
   const NOMBRE_PAIS = { CR: 'Costa Rica', CO: 'Colombia', ES: 'España' };
   const BANDERA = { CR: '🇨🇷', CO: '🇨🇴', ES: '🇪🇸' };
   const CUBIERTO = { VACACIONES: 'Vacaciones', INCAPACIDAD: 'Incapacidad', PERMISO_CON_GOCE: 'Permiso', PERMISO_SIN_GOCE: 'Permiso sin goce' };
@@ -874,6 +874,8 @@
         pintarFiltroGlobal();
         pintarDocTiendas();
         mostrarVista(st.vista, true);
+        pintarContadores();
+        if (st.vista !== 'pendientes') contadores();
       });
       chips.appendChild(b);
     });
@@ -946,27 +948,29 @@
 
   async function contadores() {
     try {
-      const [inc, sol, ext, rev] = await Promise.all([
-        llamar({ accion: 'panel_incidencias', pais: st.pais, solo_pendientes: true }),
-        llamar({ accion: 'panel_solicitudes', pais: st.pais }),
-        llamar({ accion: 'panel_extras', pais: st.pais }),
-        llamar({ accion: 'ctl_revision', pais: st.pais }).catch(() => ({})),
+      const [inc, sol, ext, rev, imp] = await Promise.all([
+        llamar({ accion: 'panel_incidencias', pais: '', solo_pendientes: true }),
+        llamar({ accion: 'panel_solicitudes', pais: '' }),
+        llamar({ accion: 'panel_extras', pais: '' }),
+        llamar({ accion: 'ctl_revision', pais: '' }).catch(() => ({})),
         llamar({ accion: 'imp_lista' }).catch(() => ({}))
-      ]).then(x => { st.datos.imprevistosConteo = x[4]; return x; });
-      const imp = st.datos.imprevistosConteo;
-      const nRev = (rev && rev.ok && rev.puede_revisar ? rev.items.filter(x => x.estado === 'Pendiente').length : 0) + (imp && imp.ok ? imp.items.filter(x => x.puede && (!st.pais || x.pais === st.pais)).length : 0);
-      $('cont-revision').hidden = !nRev; $('cont-revision').textContent = nRev;
-      const nExt = ext.ok && ext.puede_aprobar ? ext.extras.filter(x => x.estado === 'Pendiente').length : 0;
-      $('cont-extras').hidden = !nExt; $('cont-extras').textContent = nExt;
-      const nInc = inc.ok && inc.puede_decidir ? inc.incidencias.filter(i => i.estado === 'En revisión').length : 0;
-      const nSol = sol.ok ? sol.solicitudes.filter(s => s.puede_resolver || s.puede_revisar).length : 0;
-      $('cont-incidencias').hidden = !nInc; $('cont-incidencias').textContent = nInc;
-      $('cont-solicitudes').hidden = !nSol; $('cont-solicitudes').textContent = nSol;
+      ]);
       st.pend = { inc: inc, sol: sol, ext: ext, rev: rev, imp: imp };
-      const nPend = listaPendientes().length;
-      $('cont-pendientes').hidden = !nPend; $('cont-pendientes').textContent = nPend;
+      pintarContadores();
       if (st.vista === 'pendientes') pintarPendientesPanel();
     } catch (e) {}
+  }
+
+  function pintarContadores() {
+    if (!st.pend) return;
+    const { inc, sol, ext, rev, imp } = st.pend;
+    const enPais = x => !st.pais || !x.pais || String(x.pais).trim() === st.pais;
+    const poner = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
+    poner('cont-revision', (rev && rev.ok && rev.puede_revisar ? rev.items.filter(x => x.estado === 'Pendiente' && enPais(x)).length : 0) + (imp && imp.ok ? imp.items.filter(x => x.puede && enPais(x)).length : 0));
+    poner('cont-extras', ext.ok && ext.puede_aprobar ? ext.extras.filter(x => x.estado === 'Pendiente' && enPais(x)).length : 0);
+    poner('cont-incidencias', inc.ok && inc.puede_decidir ? inc.incidencias.filter(i => i.estado === 'En revisión' && enPais(i)).length : 0);
+    poner('cont-solicitudes', sol.ok ? sol.solicitudes.filter(x => (x.puede_resolver || x.puede_revisar) && enPais(x)).length : 0);
+    poner('cont-pendientes', listaPendientes().length);
   }
 
   const NOMBRE_EXTRA = { DESPUES: 'Hora extra después de salida', ANTES: 'Entrada antes de hora', DIA_LIBRE: 'Día libre trabajado' };
@@ -977,7 +981,7 @@
   function listaPendientes() {
     const p = st.pend;
     if (!p) return [];
-    const enPais = x => !st.pais || !x.pais || x.pais === st.pais;
+    const enPais = x => !st.pais || !x.pais || String(x.pais).trim() === st.pais;
     const lista = [];
     if (p.inc && p.inc.ok && p.inc.puede_decidir) p.inc.incidencias.filter(i => i.estado === 'En revisión' && enPais(i)).forEach(i => lista.push({ vista: 'incidencias', grupo: 'Incidencias por decidir', nombre: i.nombre, fecha: i.fecha, detalle: unir(i.tipoNombre || i.tipo, i.tienda, i.comentario && '"' + i.comentario + '"') }));
     if (p.sol && p.sol.ok) p.sol.solicitudes.filter(x => (x.puede_resolver || x.puede_revisar) && enPais(x)).forEach(x => lista.push({ vista: 'solicitudes', grupo: 'Solicitudes', nombre: x.nombre, fecha: x.desde || String(x.enviada || '').slice(0, 10), detalle: x.tipo + (x.desde ? ' · ' + fechaCorta(x.desde) + (x.hasta && x.hasta !== x.desde ? ' al ' + fechaCorta(x.hasta) : '') : '') + (x.puede_revisar ? ' · por revisar' : '') }));
@@ -1764,7 +1768,7 @@
     ['Ordinarias dominical/festivo diurnas', deHoras('ho_especiales_d')], ['Ordinarias dominical/festivo nocturnas', deHoras('ho_especiales_n')],
     ['Extra diurnas', deHoras('he_diurnas')], ['Extra nocturnas', deHoras('he_nocturnas')],
     ['Extra dominical/festivo diurnas', deHoras('he_especiales_d')], ['Extra dominical/festivo nocturnas', deHoras('he_especiales_n')],
-    ['Extra por aprobar', deHoras('he_por_aprobar')], ['Jornada incompleta por revisar', deHoras('ho_por_revisar')], ['Jornada incompleta no validada', deHoras('ho_no_validadas')], ['Festivos trabajados', f => f.festivos_trabajados], ['Domingos trabajados (CO)', f => f.dominicales_trabajados],
+    ['Extra por aprobar', deHoras('he_por_aprobar')], ['Jornada incompleta por revisar', deHoras('ho_por_revisar')], ['Jornada incompleta no validada', deHoras('ho_no_validadas')], ['Festivos trabajados', f => f.festivos_trabajados], ['Tiempo trabajado en festivo', deMinutos('festivo_min')], ['De ese tiempo, extra aprobada', deMinutos('festivo_extra_min')], ['De ese tiempo, extra por aprobar', deMinutos('festivo_extra_pend_min')], ['Domingos trabajados (CO)', f => f.dominicales_trabajados],
     ['Cantidad de tardías', f => f.tardias], ['Tiempo de tardía', deMinutos('minutos_tarde')], ['Rebajo tardías', deMinutos('rebajo_tardias_min')], ['Tardías en revisión', deMinutos('tardias_en_revision_min')],
     ['Rebajo almuerzo', deMinutos('rebajo_almuerzo_min')], ['Almuerzo en revisión', deMinutos('almuerzo_en_revision_min')],
     ['Ausencias injustificadas', f => f.ausencias], ['Rebajo ausencias', deHoras('rebajo_ausencias_h')], ['Ausencias justificadas', f => f.ausencias_justificadas],
