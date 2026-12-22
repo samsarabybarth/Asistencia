@@ -696,7 +696,7 @@
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzJWFD4TGISMj0SgmTr_wAzlBMIajOBtervREZUQ47NKuLNRDJKcwSZZ1UaMzXtwqFZ/exec';
   const CLAVE_SESION = 'samsara_panel';
   const CLAVE_EQUIPO = 'samsara_panel_equipo';
-  const VERSION = '2026.12.14.1';
+  const VERSION = '2026.12.21.1';
   const NOMBRE_PAIS = { CR: 'Costa Rica', CO: 'Colombia', ES: 'España' };
   const BANDERA = { CR: '🇨🇷', CO: '🇨🇴', ES: '🇪🇸' };
   const CUBIERTO = { VACACIONES: 'Vacaciones', INCAPACIDAD: 'Incapacidad', PERMISO_CON_GOCE: 'Permiso', PERMISO_SIN_GOCE: 'Permiso sin goce' };
@@ -1748,21 +1748,30 @@
     } catch (e) { $('pla-contenido').innerHTML = '<div class="vacio">Sin conexión.</div>'; }
   });
 
+  function tiempoPlanilla(min) {
+    if (min === null || min === undefined || min === '') return '';
+    const total = Math.round(Number(min));
+    const h = Math.floor(total / 60), m = total % 60;
+    return h ? h + 'H' + (m ? ' ' + m + ' min' : '') : m + ' min';
+  }
+  const deHoras = campo => f => tiempoPlanilla(Number(f[campo] || 0) * 60);
+  const deMinutos = campo => f => tiempoPlanilla(f[campo] || 0);
+
   const COLS_PLANILLA = [
     ['País', f => f.pais], ['Tienda', f => f.tienda], ['ID', f => f.id], ['Colaboradora', f => f.nombre],
     ['Días programados', f => f.programados], ['Días trabajados', f => f.trabajados],
-    ['H. ordinarias diurnas', f => f.ho_diurnas], ['H. ordinarias nocturnas', f => f.ho_nocturnas],
-    ['H. ordinarias dominical/festivo diurnas', f => f.ho_especiales_d], ['H. ordinarias dominical/festivo nocturnas', f => f.ho_especiales_n],
-    ['H. extra diurnas', f => f.he_diurnas], ['H. extra nocturnas', f => f.he_nocturnas],
-    ['H. extra dominical/festivo diurnas', f => f.he_especiales_d], ['H. extra dominical/festivo nocturnas', f => f.he_especiales_n],
-    ['H. extra por aprobar', f => f.he_por_aprobar], ['H. jornada incompleta por revisar', f => f.ho_por_revisar], ['H. jornada incompleta no validadas', f => f.ho_no_validadas], ['Festivos trabajados', f => f.festivos_trabajados], ['Domingos trabajados (CO)', f => f.dominicales_trabajados],
-    ['Tardías', f => f.tardias], ['Minutos de tardía', f => f.minutos_tarde], ['Rebajo tardías (min)', f => f.rebajo_tardias_min], ['Tardías en revisión (min)', f => f.tardias_en_revision_min],
-    ['Rebajo almuerzo (min)', f => f.rebajo_almuerzo_min], ['Almuerzo en revisión (min)', f => f.almuerzo_en_revision_min],
-    ['Ausencias injustificadas', f => f.ausencias], ['Rebajo ausencias (h)', f => f.rebajo_ausencias_h], ['Ausencias justificadas', f => f.ausencias_justificadas],
-    ['Permiso sin goce (h)', f => f.permiso_sin_goce_h], ['Permiso con goce (h)', f => f.permiso_con_goce_h],
+    ['Ordinarias diurnas', deHoras('ho_diurnas')], ['Ordinarias nocturnas', deHoras('ho_nocturnas')],
+    ['Ordinarias dominical/festivo diurnas', deHoras('ho_especiales_d')], ['Ordinarias dominical/festivo nocturnas', deHoras('ho_especiales_n')],
+    ['Extra diurnas', deHoras('he_diurnas')], ['Extra nocturnas', deHoras('he_nocturnas')],
+    ['Extra dominical/festivo diurnas', deHoras('he_especiales_d')], ['Extra dominical/festivo nocturnas', deHoras('he_especiales_n')],
+    ['Extra por aprobar', deHoras('he_por_aprobar')], ['Jornada incompleta por revisar', deHoras('ho_por_revisar')], ['Jornada incompleta no validada', deHoras('ho_no_validadas')], ['Festivos trabajados', f => f.festivos_trabajados], ['Domingos trabajados (CO)', f => f.dominicales_trabajados],
+    ['Cantidad de tardías', f => f.tardias], ['Tiempo de tardía', deMinutos('minutos_tarde')], ['Rebajo tardías', deMinutos('rebajo_tardias_min')], ['Tardías en revisión', deMinutos('tardias_en_revision_min')],
+    ['Rebajo almuerzo', deMinutos('rebajo_almuerzo_min')], ['Almuerzo en revisión', deMinutos('almuerzo_en_revision_min')],
+    ['Ausencias injustificadas', f => f.ausencias], ['Rebajo ausencias', deHoras('rebajo_ausencias_h')], ['Ausencias justificadas', f => f.ausencias_justificadas],
+    ['Permiso sin goce', deHoras('permiso_sin_goce_h')], ['Permiso con goce', deHoras('permiso_con_goce_h')],
     ['Vacaciones (días)', f => f.vacaciones], ['Incapacidad (días)', f => f.incapacidad], ['Días sin marca de salida', f => f.sin_salida]
   ];
-  const COLS_DETALLE = [['Fecha', f => f.fecha], ['País', f => f.pais], ['Tienda', f => f.tienda], ['Colaboradora', f => f.nombre], ['Tipo de Incidencia', f => f.tipo], ['Días', f => f.dias], ['Minutos', f => f.minutos], ['Observaciones', f => f.observaciones]];
+  const COLS_DETALLE = [['Fecha', f => f.fecha], ['País', f => f.pais], ['Tienda', f => f.tienda], ['Colaboradora', f => f.nombre], ['Tipo de Incidencia', f => f.tipo], ['Días', f => f.dias], ['Tiempo', f => tiempoPlanilla(f.minutos)], ['Observaciones', f => f.observaciones]];
 
   function pintarPlanilla() {
     const base = st.datos.planilla;
