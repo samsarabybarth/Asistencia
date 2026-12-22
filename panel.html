@@ -696,7 +696,7 @@
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzJWFD4TGISMj0SgmTr_wAzlBMIajOBtervREZUQ47NKuLNRDJKcwSZZ1UaMzXtwqFZ/exec';
   const CLAVE_SESION = 'samsara_panel';
   const CLAVE_EQUIPO = 'samsara_panel_equipo';
-  const VERSION = '2026.12.22.1';
+  const VERSION = '2026.12.22.2';
   const NOMBRE_PAIS = { CR: 'Costa Rica', CO: 'Colombia', ES: 'España' };
   const BANDERA = { CR: '🇨🇷', CO: '🇨🇴', ES: '🇪🇸' };
   const CUBIERTO = { VACACIONES: 'Vacaciones', INCAPACIDAD: 'Incapacidad', PERMISO_CON_GOCE: 'Permiso', PERMISO_SIN_GOCE: 'Permiso sin goce' };
@@ -1066,8 +1066,9 @@
       .filter(t => (!st.pais || t.pais.toUpperCase() === st.pais) && coincideTienda(tf, t.nombre, t.id) && !(/-(RES|TEL)$/.test(t.id) && !t.personas.length))
       .map(t => conPersona || st.filtro.depto ? Object.assign({}, t, { personas: t.personas.filter(p => coincideTexto(st.filtro.persona, p.nombre, p.id) && coincideDepto(p.id)) }) : t)
       .filter(t => !(conPersona || st.filtro.depto) || t.personas.length);
+    tiendas.forEach((t, i) => { if (!esTiendaFisica(t)) tiendas[i] = Object.assign({}, t, { alerta: false }); });
     const personas = [].concat(...tiendas.map(t => t.personas));
-    const fisicas = tiendas.filter(t => !/-(TEL|RES|BOD|OFI)$/.test(t.id));
+    const fisicas = tiendas.filter(esTiendaFisica);
     const abiertas = fisicas.filter(t => t.abierta).length;
     const conApertura = fisicas.filter(t => t.apertura).length;
     const k = [
@@ -1111,7 +1112,11 @@
     if (!vista.length) return ($('hoy-tiendas').innerHTML = '<div class="vacio">Nadie en este estado ahora.</div>');
     $('hoy-tiendas').innerHTML = vista.slice().sort((a, b) => orden(a) - orden(b) || a.nombre.localeCompare(b.nombre)).map(t => {
       let estado;
-      if (t.alerta) estado = pill('🚨 Sin apertura', 'red');
+      if (!esTiendaFisica(t)) {
+        const esperadas = t.personas.filter(p => p.estado !== 'CUBIERTO');
+        const marcaron = esperadas.filter(p => p.horaEntrada).length;
+        estado = esperadas.length ? pill(marcaron + ' de ' + esperadas.length + ' con entrada', marcaron === esperadas.length ? 'green' : '') : '';
+      } else if (t.alerta) estado = pill('🚨 Sin apertura', 'red');
       else if (t.abierta) estado = pill('Abierta ' + hora12(t.aperturaReal), t.apertura && t.aperturaReal > t.apertura ? 'amber' : 'green');
       else if (t.apertura) estado = pill('Abre ' + hora12(t.apertura), '');
       else estado = pill('Sin horario', '');
@@ -1132,6 +1137,8 @@
     if (x.tipo === 'CITA') return ' ' + pill(x.regreso ? 'Cita ' + hora12(x.hora) + '–' + hora12(x.regreso) : x.sinRegreso ? 'Se retiró a cita ' + hora12(x.hora) : 'En cita desde ' + hora12(x.hora), 'amber');
     return ' ' + pill(x.nombre + ' ' + hora12(x.hora), 'red');
   }
+
+  function esTiendaFisica(t) { return !/-(TEL|RES|BOD|OFI)$/.test(t.id); }
 
   function puedeTrasladar(p) {
     const u = st.usuario;
